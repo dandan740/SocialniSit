@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="SocialniSit.Application/SocialniSit.Application.csproj" />
+  <Project Path="SocialniSit.Domain/SocialniSit.Domain.csproj" />
+  <Project Path="SocialniSit.Infrastructure/SocialniSit.Infrastructure.csproj" />
+  <Project Path="SocialniSit.Web/SocialniSit.Web.csproj" />
+</Solution>

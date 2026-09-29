@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SocialniSit.Application\SocialniSit.Application.csproj" />
+    <ProjectReference Include="..\SocialniSit.Domain\SocialniSit.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
