@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SocialniSit.Application.Posts;
 using SocialniSit.Web.Models;
@@ -18,6 +19,7 @@ public sealed class PostsController(IPostService posts) : Controller
     }
 
     [HttpPost]
+    [Authorize]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(6 * 1024 * 1024)]
     public async Task<IActionResult> Create(PostsPageViewModel viewModel, CancellationToken cancellationToken)

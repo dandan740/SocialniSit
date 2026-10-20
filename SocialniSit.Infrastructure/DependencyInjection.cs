@@ -1,7 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SocialniSit.Application.Accounts;
 using SocialniSit.Application.Posts;
+using SocialniSit.Infrastructure.Accounts;
+using SocialniSit.Infrastructure.Identity;
 using SocialniSit.Infrastructure.Persistence;
 using SocialniSit.Infrastructure.Storage;
 
@@ -16,8 +20,21 @@ public static class DependencyInjection
     {
         var connectionString = configuration["ConnectionStrings:DefaultConnection"] ?? "Data Source=socialnisit.db";
         services.AddDbContext<PostDbContext>(options => options.UseSqlite(connectionString));
+        services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.Password.RequiredLength = 10;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+            })
+            .AddEntityFrameworkStores<PostDbContext>()
+            .AddDefaultTokenProviders();
         services.AddScoped<IPostRepository, PostRepository>();
         services.AddScoped<IPostService, PostService>();
+        services.AddScoped<IAccountService, IdentityAccountService>();
         services.AddSingleton<IImageStorage>(new LocalImageStorage(Path.Combine(webRootPath, "uploads")));
         return services;
     }

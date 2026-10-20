@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SocialniSit.Infrastructure;
+using SocialniSit.Infrastructure.Identity;
 using SocialniSit.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,6 +19,8 @@ await using (var scope = app.Services.CreateAsyncScope())
     await dbContext.Database.MigrateAsync();
 }
 
+await IdentitySeeder.SeedAsync(app.Services, builder.Configuration);
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
@@ -30,6 +33,7 @@ app.UseHttpsRedirection();
 app.UseRouting();
 app.UseStaticFiles();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
