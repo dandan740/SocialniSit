@@ -1,0 +1,33 @@
+@model IReadOnlyList<PostDto>
+@{
+	ViewData["Title"] = "Správa příspěvků";
+}
+
+<h1>Správa příspěvků</h1>
+@if (ViewBag.SuccessMessage is string successMessage)
+{
+	<div class="alert alert-success">@successMessage</div>
+}
+<p><a asp-area="Admin" asp-controller="Users" asp-action="Index" class="btn btn-outline-secondary">Správa uživatelů</a></p>
+<div class="table-responsive">
+	<table class="table table-striped align-middle">
+		<thead>
+			<tr><th>ID</th><th>Text</th><th>Datum</th><th>Obrázek</th><th>Akce</th></tr>
+		</thead>
+		<tbody>
+		@foreach (var post in Model)
+		{
+			<tr>
+				<td>@post.Id</td>
+				<td>@post.Content</td>
+				<td>@post.CreatedAtUtc.ToLocalTime().ToString("g")</td>
+				<td>@(string.IsNullOrWhiteSpace(post.ImagePath) ? "—" : "Ano")</td>
+				<td class="text-nowrap">
+					<a asp-area="Admin" asp-action="Edit" asp-route-id="@post.Id" class="btn btn-sm btn-primary">Upravit</a>
+					<a asp-area="Admin" asp-action="Delete" asp-route-id="@post.Id" class="btn btn-sm btn-outline-danger">Smazat</a>
+				</td>
+			</tr>
+		}
+		</tbody>
+	</table>
+</div>

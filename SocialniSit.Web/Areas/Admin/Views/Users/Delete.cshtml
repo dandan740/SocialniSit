@@ -1,0 +1,17 @@
+@model AdminUserDto
+@{
+	ViewData["Title"] = "Smazat uživatele";
+}
+
+<h1>Smazat uživatele?</h1>
+<dl class="row">
+	<dt class="col-sm-3">E-mail</dt><dd class="col-sm-9">@Model.Email</dd>
+	<dt class="col-sm-3">Uživatelské jméno</dt><dd class="col-sm-9">@Model.UserName</dd>
+	<dt class="col-sm-3">Role</dt><dd class="col-sm-9">@(Model.IsAdmin ? "Admin" : "User")</dd>
+</dl>
+<p class="text-danger">Tato akce je nevratná. Heslo ani jeho hash nejsou součástí této operace.</p>
+<form asp-area="Admin" asp-action="DeleteConfirmed" method="post">
+	<input type="hidden" name="id" value="@Model.Id" />
+	<button type="submit" class="btn btn-danger">Potvrdit smazání</button>
+	<a asp-area="Admin" asp-action="Index" class="btn btn-secondary">Zrušit</a>
+</form>

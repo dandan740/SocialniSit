@@ -1,0 +1,44 @@
+@model ProfileEditViewModel
+@{
+	ViewData["Title"] = "Upravit profil";
+}
+
+<div class="row justify-content-center">
+	<div class="col-lg-8">
+		<h1 class="mb-4">Upravit profil</h1>
+		<form asp-action="Edit" method="post" enctype="multipart/form-data">
+			<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+			<div class="mb-3">
+				<label asp-for="DisplayName" class="form-label"></label>
+				<input asp-for="DisplayName" class="form-control" />
+				<span asp-validation-for="DisplayName" class="text-danger"></span>
+			</div>
+			<div class="mb-3">
+				<label asp-for="Bio" class="form-label"></label>
+				<textarea asp-for="Bio" class="form-control" rows="4" maxlength="300"></textarea>
+				<span asp-validation-for="Bio" class="text-danger"></span>
+			</div>
+			<div class="mb-3">
+				<label asp-for="City" class="form-label"></label>
+				<input asp-for="City" class="form-control" />
+				<span asp-validation-for="City" class="text-danger"></span>
+			</div>
+			<div class="mb-3">
+				<label asp-for="Avatar" class="form-label"></label>
+				<input asp-for="Avatar" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" />
+			</div>
+			@if (!string.IsNullOrWhiteSpace(Model.CurrentAvatarPath))
+			{
+				<div class="mb-3">
+					<img src="@Model.CurrentAvatarPath" alt="Současný profilový obrázek" class="img-thumbnail" style="max-height:200px" />
+				</div>
+			}
+			<button type="submit" class="btn btn-primary">Uložit profil</button>
+			<a asp-action="Index" class="btn btn-secondary">Zrušit</a>
+		</form>
+	</div>
+</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

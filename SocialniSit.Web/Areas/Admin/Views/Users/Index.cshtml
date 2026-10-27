@@ -1,0 +1,37 @@
+@model IReadOnlyList<AdminUserDto>
+@{
+	ViewData["Title"] = "Správa uživatelů";
+}
+
+<h1>Správa uživatelů</h1>
+@if (ViewBag.SuccessMessage is string successMessage)
+{
+	<div class="alert alert-success">@successMessage</div>
+}
+@if (ViewBag.ErrorMessage is string errorMessage)
+{
+	<div class="alert alert-danger">@errorMessage</div>
+}
+<p><a asp-area="Admin" asp-controller="Posts" asp-action="Index" class="btn btn-outline-secondary">Správa příspěvků</a></p>
+<div class="table-responsive">
+	<table class="table table-striped align-middle">
+		<thead>
+			<tr><th>E-mail</th><th>Uživatelské jméno</th><th>Telefon</th><th>Role</th><th>Akce</th></tr>
+		</thead>
+		<tbody>
+		@foreach (var user in Model)
+		{
+			<tr>
+				<td>@user.Email</td>
+				<td>@user.UserName</td>
+				<td>@(string.IsNullOrWhiteSpace(user.PhoneNumber) ? "—" : user.PhoneNumber)</td>
+				<td>@(user.IsAdmin ? "Admin" : "User")</td>
+				<td class="text-nowrap">
+					<a asp-area="Admin" asp-action="Edit" asp-route-id="@user.Id" class="btn btn-sm btn-primary">Upravit</a>
+					<a asp-area="Admin" asp-action="Delete" asp-route-id="@user.Id" class="btn btn-sm btn-outline-danger">Smazat</a>
+				</td>
+			</tr>
+		}
+		</tbody>
+	</table>
+</div>
