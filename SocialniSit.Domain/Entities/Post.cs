@@ -25,7 +25,7 @@ public sealed class Post
 
     public int Id { get; private set; }
 
-    public string UserId { get; private set; } = string.Empty;
+    public string? UserId { get; private set; }
 
     public string Content { get; private set; } = string.Empty;
 

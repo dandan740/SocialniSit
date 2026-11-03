@@ -1,0 +1,97 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using SocialniSit.Application.Accounts;
+using SocialniSit.Application.Follows;
+using SocialniSit.Web.Areas.Admin.Models;
+
+namespace SocialniSit.Web.Areas.Admin.Controllers;
+
+[Area("Admin")]
+[Authorize(Roles = "Admin")]
+public sealed class FollowsController(IFollowService follows, IAdminUserService users) : Controller
+{
+    [HttpGet]
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    {
+        ViewBag.SuccessMessage = TempData["SuccessMessage"];
+        return View(await follows.GetAllAsync(cancellationToken));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
+    {
+        var follow = await follows.GetByIdAsync(id, cancellationToken);
+        if (follow is null)
+        {
+            return NotFound();
+        }
+
+        var model = new EditFollowViewModel
+        {
+            Id = follow.Id,
+            FollowerUserId = follow.FollowerUserId,
+            FollowedUserId = follow.FollowedUserId
+        };
+        await PopulateUsersAsync(model, cancellationToken);
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(EditFollowViewModel model, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            await PopulateUsersAsync(model, cancellationToken);
+            return View(model);
+        }
+
+        if (await users.GetByIdAsync(model.FollowerUserId, cancellationToken) is null
+            || await users.GetByIdAsync(model.FollowedUserId, cancellationToken) is null)
+        {
+            ModelState.AddModelError(string.Empty, "Vybraný uživatel neexistuje.");
+            await PopulateUsersAsync(model, cancellationToken);
+            return View(model);
+        }
+
+        try
+        {
+            if (!await follows.UpdateAsync(model.Id, model.FollowerUserId, model.FollowedUserId, cancellationToken))
+            {
+                ModelState.AddModelError(string.Empty, "Vztah neexistuje nebo by vzniklo duplicitní sledování.");
+                await PopulateUsersAsync(model, cancellationToken);
+                return View(model);
+            }
+        }
+        catch (ArgumentException exception)
+        {
+            ModelState.AddModelError(string.Empty, exception.Message);
+            await PopulateUsersAsync(model, cancellationToken);
+            return View(model);
+        }
+
+        TempData["SuccessMessage"] = "Sledování bylo upraveno.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken cancellationToken)
+    {
+        if (!await follows.DeleteAsync(id, cancellationToken))
+        {
+            return NotFound();
+        }
+
+        TempData["SuccessMessage"] = "Sledování bylo smazáno.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task PopulateUsersAsync(EditFollowViewModel model, CancellationToken cancellationToken)
+    {
+        var allUsers = await users.GetAllAsync(cancellationToken);
+        ViewBag.FollowerUsers = new SelectList(allUsers, nameof(AdminUserDto.Id), nameof(AdminUserDto.Email), model.FollowerUserId);
+        ViewBag.FollowedUsers = new SelectList(allUsers, nameof(AdminUserDto.Id), nameof(AdminUserDto.Email), model.FollowedUserId);
+    }
+}

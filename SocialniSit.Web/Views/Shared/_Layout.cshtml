@@ -36,7 +36,16 @@
                             @if (User.IsInRole("Admin"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-area="Admin" asp-controller="Posts" asp-action="Index">Administrace</a>
+                                    <a class="nav-link text-dark" asp-area="Admin" asp-controller="Posts" asp-action="Index">Správa příspěvků</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="Admin" asp-controller="Users" asp-action="Index">Správa uživatelů</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="Admin" asp-controller="Profiles" asp-action="Index">Správa profilů</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="Admin" asp-controller="Follows" asp-action="Index">Správa sledování</a>
                                 </li>
                             }
                             <li class="nav-item">

@@ -33,4 +33,10 @@ public sealed class UserProfileRepository(PostDbContext dbContext) : IUserProfil
         dbContext.UserProfiles.Update(profile);
         await dbContext.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task DeleteAsync(UserProfile profile, CancellationToken cancellationToken = default)
+    {
+        dbContext.UserProfiles.Remove(profile);
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
 }

@@ -1,0 +1,36 @@
+@model IReadOnlyList<UserProfileDto>
+@{
+	ViewData["Title"] = "Správa profilů";
+}
+
+<h1 class="mb-4">Správa profilů</h1>
+@if (ViewBag.SuccessMessage is string successMessage)
+{
+	<div class="alert alert-success">@successMessage</div>
+}
+<div class="table-responsive">
+	<table class="table table-striped align-middle">
+		<thead>
+			<tr>
+				<th>Uživatel</th>
+				<th>Jméno</th>
+				<th>Město</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+		@foreach (var profile in Model)
+		{
+			<tr>
+				<td>@profile.UserId</td>
+				<td>@profile.DisplayName</td>
+				<td>@profile.City</td>
+				<td class="text-end text-nowrap">
+					<a asp-area="Admin" asp-action="Edit" asp-route-id="@profile.UserId" class="btn btn-sm btn-outline-primary">Upravit</a>
+					<a asp-area="Admin" asp-action="Delete" asp-route-id="@profile.UserId" class="btn btn-sm btn-outline-danger">Smazat</a>
+				</td>
+			</tr>
+		}
+		</tbody>
+	</table>
+</div>

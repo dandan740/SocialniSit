@@ -19,9 +19,14 @@ public sealed class PostDbContext(DbContextOptions<PostDbContext> options) : Ide
         modelBuilder.Entity<Post>(entity =>
         {
             entity.HasKey(post => post.Id);
+            entity.Property(post => post.UserId).HasMaxLength(255);
             entity.Property(post => post.Content).HasMaxLength(500).IsRequired();
             entity.Property(post => post.ImagePath).HasMaxLength(255);
             entity.Property(post => post.CreatedAtUtc).IsRequired();
+            entity.HasOne<ApplicationUser>()
+                .WithMany()
+                .HasForeignKey(post => post.UserId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<UserProfile>(entity =>
@@ -34,6 +39,10 @@ public sealed class PostDbContext(DbContextOptions<PostDbContext> options) : Ide
             entity.Property(profile => profile.City).HasMaxLength(80);
             entity.Property(profile => profile.AvatarPath).HasMaxLength(255);
             entity.Property(profile => profile.CreatedAtUtc).IsRequired();
+            entity.HasOne<ApplicationUser>()
+                .WithOne()
+                .HasForeignKey<UserProfile>(profile => profile.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Follow>(entity =>
@@ -43,6 +52,14 @@ public sealed class PostDbContext(DbContextOptions<PostDbContext> options) : Ide
             entity.Property(follow => follow.FollowedUserId).HasMaxLength(255).IsRequired();
             entity.HasIndex(follow => new { follow.FollowerUserId, follow.FollowedUserId }).IsUnique();
             entity.Property(follow => follow.CreatedAtUtc).IsRequired();
+            entity.HasOne<ApplicationUser>()
+                .WithMany()
+                .HasForeignKey(follow => follow.FollowerUserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<ApplicationUser>()
+                .WithMany()
+                .HasForeignKey(follow => follow.FollowedUserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

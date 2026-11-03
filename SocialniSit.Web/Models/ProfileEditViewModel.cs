@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using SocialniSit.Web.Models.Validation;
 
 namespace SocialniSit.Web.Models;
 
@@ -17,6 +18,7 @@ public sealed class ProfileEditViewModel
     [Display(Name = "Město")]
     public string? City { get; set; }
 
+    [AllowedImage]
     [Display(Name = "Profilový obrázek")]
     public IFormFile? Avatar { get; set; }
 

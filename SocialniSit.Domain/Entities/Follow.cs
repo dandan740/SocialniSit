@@ -35,4 +35,25 @@ public sealed class Follow
     public string FollowedUserId { get; private set; } = string.Empty;
 
     public DateTime CreatedAtUtc { get; private set; }
+
+    public void UpdateUsers(string followerUserId, string followedUserId)
+    {
+        if (string.IsNullOrWhiteSpace(followerUserId))
+        {
+            throw new ArgumentException("Follower je povinný.", nameof(followerUserId));
+        }
+
+        if (string.IsNullOrWhiteSpace(followedUserId))
+        {
+            throw new ArgumentException("Sledovaný uživatel je povinný.", nameof(followedUserId));
+        }
+
+        if (string.Equals(followerUserId, followedUserId, StringComparison.Ordinal))
+        {
+            throw new ArgumentException("Uživatel nemůže sledovat sám sebe.", nameof(followedUserId));
+        }
+
+        FollowerUserId = followerUserId;
+        FollowedUserId = followedUserId;
+    }
 }

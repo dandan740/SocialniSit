@@ -37,8 +37,13 @@ public sealed class PostService(IPostRepository posts, IImageStorage images) : I
         return post is null ? null : new PostDto(post.Id, post.UserId, post.Content, post.ImagePath, post.CreatedAtUtc);
     }
 
-    public async Task CreateAsync(string content, Stream? image, string? imageFileName, CancellationToken cancellationToken = default)
+    public async Task CreateAsync(string userId, string content, Stream? image, string? imageFileName, CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            throw new ArgumentException("Uživatel je povinný.", nameof(userId));
+        }
+
         content = content?.Trim() ?? string.Empty;
         if (content.Length is 0 or > MaxContentLength)
         {
@@ -50,7 +55,7 @@ public sealed class PostService(IPostRepository posts, IImageStorage images) : I
             throw new ArgumentException("Obrázek musí být platný a nesmí být větší než 5 MB.", nameof(image));
         }
 
-        var post = new Post(string.Empty, content);
+        var post = new Post(userId, content);
         string? imagePath = null;
         if (image is not null)
         {

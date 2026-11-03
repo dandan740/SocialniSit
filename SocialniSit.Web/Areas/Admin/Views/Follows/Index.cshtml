@@ -1,0 +1,39 @@
+@model IReadOnlyList<FollowDto>
+@{
+	ViewData["Title"] = "Správa sledování";
+}
+
+<h1 class="mb-4">Správa sledování</h1>
+@if (ViewBag.SuccessMessage is string successMessage)
+{
+	<div class="alert alert-success">@successMessage</div>
+}
+<div class="table-responsive">
+	<table class="table table-striped align-middle">
+		<thead>
+			<tr>
+				<th>Sledující ID</th>
+				<th>Sledovaný ID</th>
+				<th>Vytvořeno</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+		@foreach (var follow in Model)
+		{
+			<tr>
+				<td>@follow.FollowerUserId</td>
+				<td>@follow.FollowedUserId</td>
+				<td>@follow.CreatedAtUtc.ToLocalTime().ToString("g")</td>
+				<td class="text-end">
+                    <a asp-area="Admin" asp-action="Edit" asp-route-id="@follow.Id" class="btn btn-sm btn-outline-primary">Upravit</a>
+                    <form asp-area="Admin" asp-action="DeleteConfirmed" method="post" class="d-inline" onsubmit="return confirm('Opravdu chcete toto sledování smazat?');">
+						<input type="hidden" name="id" value="@follow.Id" />
+						<button type="submit" class="btn btn-sm btn-outline-danger">Smazat</button>
+					</form>
+                </td>
+			</tr>
+		}
+		</tbody>
+	</table>
+</div>

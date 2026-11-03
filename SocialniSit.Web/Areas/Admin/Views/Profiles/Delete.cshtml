@@ -1,0 +1,12 @@
+@model UserProfileDto
+@{
+	ViewData["Title"] = "Smazat profil";
+}
+
+<h1>Smazat profil</h1>
+<p>Opravdu chcete smazat profil uživatele <strong>@Model.DisplayName</strong> (@Model.UserId)?</p>
+<form asp-area="Admin" asp-action="DeleteConfirmed" method="post">
+	<input type="hidden" name="id" value="@Model.UserId" />
+	<button type="submit" class="btn btn-danger">Smazat profil</button>
+	<a asp-area="Admin" asp-action="Index" class="btn btn-secondary">Zrušit</a>
+</form>

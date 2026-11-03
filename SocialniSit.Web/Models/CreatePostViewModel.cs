@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using SocialniSit.Web.Models.Validation;
 
 namespace SocialniSit.Web.Models;
 
@@ -9,6 +10,7 @@ public sealed class CreatePostViewModel
     [Display(Name = "Text příspěvku")]
     public string Content { get; set; } = string.Empty;
 
+    [AllowedImage]
     [Display(Name = "Obrázek (JPG, PNG nebo WebP, max. 5 MB)")]
     public IFormFile? Image { get; set; }
 }

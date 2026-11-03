@@ -5,11 +5,16 @@ using Microsoft.Extensions.DependencyInjection;
 using SocialniSit.Application.Accounts;
 using SocialniSit.Application.Posts;
 using SocialniSit.Application.Profiles;
+using SocialniSit.Application.Follows;
+using SocialniSit.Application.Initialization;
 using SocialniSit.Infrastructure.Accounts;
 using SocialniSit.Infrastructure.Identity;
 using SocialniSit.Infrastructure.Persistence;
 using SocialniSit.Infrastructure.Profiles;
 using SocialniSit.Infrastructure.Storage;
+using SocialniSit.Infrastructure.Posts;
+using SocialniSit.Infrastructure.Follows;
+using SocialniSit.Infrastructure.Initialization;
 
 namespace SocialniSit.Infrastructure;
 
@@ -40,6 +45,10 @@ public static class DependencyInjection
         services.AddScoped<IAdminUserService, IdentityAdminUserService>();
         services.AddScoped<IUserProfileRepository, UserProfileRepository>();
         services.AddScoped<IUserProfileService, UserProfileService>();
+        services.AddScoped<IFollowRepository, FollowRepository>();
+        services.AddScoped<IFollowService, FollowService>();
+        services.AddScoped<IUserFeedService, UserFeedService>();
+        services.AddScoped<IApplicationInitializer, DatabaseInitializer>();
         services.AddSingleton<IImageStorage>(new LocalImageStorage(Path.Combine(webRootPath, "uploads")));
         services.AddSingleton<IAvatarStorage>(new LocalAvatarStorage(Path.Combine(webRootPath, "uploads")));
         return services;

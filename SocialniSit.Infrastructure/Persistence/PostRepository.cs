@@ -32,7 +32,7 @@ public sealed class PostRepository(PostDbContext dbContext) : IPostRepository
 
         return await dbContext.Posts
             .AsNoTracking()
-            .Where(post => userIds.Contains(post.UserId))
+            .Where(post => post.UserId != null && userIds.Contains(post.UserId))
             .OrderByDescending(post => post.CreatedAtUtc)
             .ToListAsync(cancellationToken);
     }

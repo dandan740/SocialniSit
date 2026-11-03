@@ -16,4 +16,6 @@ public interface IUserProfileService
         Stream? avatar,
         string? avatarFileName,
         CancellationToken cancellationToken = default);
+
+    Task<bool> DeleteAsync(string userId, CancellationToken cancellationToken = default);
 }

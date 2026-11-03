@@ -8,7 +8,7 @@ public interface IPostService
 
     Task<PostDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
 
-    Task CreateAsync(string content, Stream? image, string? imageFileName, CancellationToken cancellationToken = default);
+    Task CreateAsync(string userId, string content, Stream? image, string? imageFileName, CancellationToken cancellationToken = default);
 
     Task<bool> UpdateAsync(int id, string content, CancellationToken cancellationToken = default);
 

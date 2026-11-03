@@ -110,6 +110,23 @@ public sealed class UserProfileService(
         return Map(existing);
     }
 
+    public async Task<bool> DeleteAsync(string userId, CancellationToken cancellationToken = default)
+    {
+        var profile = await repository.GetByUserIdAsync(userId, cancellationToken);
+        if (profile is null)
+        {
+            return false;
+        }
+
+        await repository.DeleteAsync(profile, cancellationToken);
+        if (!string.IsNullOrWhiteSpace(profile.AvatarPath))
+        {
+            await storage.DeleteAsync(profile.AvatarPath, cancellationToken);
+        }
+
+        return true;
+    }
+
     private static UserProfileDto Map(UserProfile profile)
     {
         return new UserProfileDto(

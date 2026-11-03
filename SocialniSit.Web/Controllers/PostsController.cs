@@ -1,29 +1,50 @@
-using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using SocialniSit.Application.Posts;
 using SocialniSit.Web.Models;
 
 namespace SocialniSit.Web.Controllers;
 
-public sealed class PostsController(IPostService posts) : Controller
+public sealed class PostsController(IPostService posts, IUserFeedService userFeed) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        var viewModel = new PostsPageViewModel
+        IReadOnlyList<PostDto> feed;
+        if (User.Identity?.IsAuthenticated == true)
         {
-            Posts = await posts.GetLatestAsync(cancellationToken)
-        };
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Challenge();
+            }
 
-        return View(viewModel);
+            feed = await userFeed.GetFeedAsync(userId, cancellationToken);
+        }
+        else
+        {
+            feed = await posts.GetLatestAsync(cancellationToken);
+        }
+
+        return View(new PostsPageViewModel { Posts = feed });
     }
 
     [HttpPost]
-    [Authorize]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(6 * 1024 * 1024)]
     public async Task<IActionResult> Create(PostsPageViewModel viewModel, CancellationToken cancellationToken)
     {
+        if (User.Identity?.IsAuthenticated != true)
+        {
+            return RedirectToAction("Login", "Account", new { returnUrl = Url.Action(nameof(Index), "Posts") });
+        }
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Challenge();
+        }
+
         if (viewModel.NewPost.Image is { Length: > 5 * 1024 * 1024 })
         {
             ModelState.AddModelError("NewPost.Image", "Obrázek nesmí být větší než 5 MB.");
@@ -41,12 +62,12 @@ public sealed class PostsController(IPostService posts) : Controller
                 {
                     await using (image)
                     {
-                        await posts.CreateAsync(viewModel.NewPost.Content, image, viewModel.NewPost.Image!.FileName, cancellationToken);
+                        await posts.CreateAsync(userId, viewModel.NewPost.Content, image, viewModel.NewPost.Image!.FileName, cancellationToken);
                     }
                 }
                 else
                 {
-                    await posts.CreateAsync(viewModel.NewPost.Content, null, null, cancellationToken);
+                    await posts.CreateAsync(userId, viewModel.NewPost.Content, null, null, cancellationToken);
                 }
 
                 return RedirectToAction(nameof(Index));
@@ -57,7 +78,9 @@ public sealed class PostsController(IPostService posts) : Controller
             }
         }
 
-        viewModel.Posts = await posts.GetLatestAsync(cancellationToken);
+        viewModel.Posts = User.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(userId)
+            ? await userFeed.GetFeedAsync(userId, cancellationToken)
+            : await posts.GetLatestAsync(cancellationToken);
         return View(nameof(Index), viewModel);
     }
 }

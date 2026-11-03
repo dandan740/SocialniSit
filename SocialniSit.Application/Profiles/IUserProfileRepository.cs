@@ -11,5 +11,7 @@ public interface IUserProfileRepository
     Task AddAsync(UserProfile profile, CancellationToken cancellationToken = default);
 
     Task UpdateAsync(UserProfile profile, CancellationToken cancellationToken = default);
+
+    Task DeleteAsync(UserProfile profile, CancellationToken cancellationToken = default);
 }
 

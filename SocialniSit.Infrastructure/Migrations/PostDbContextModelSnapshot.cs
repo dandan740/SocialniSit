@@ -166,6 +166,8 @@ namespace SocialniSit.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("FollowedUserId");
+
                     b.HasIndex("FollowerUserId", "FollowedUserId")
                         .IsUnique();
 
@@ -191,10 +193,12 @@ namespace SocialniSit.Infrastructure.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("UserId")
-                        .IsRequired()
+                        .HasMaxLength(255)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Posts");
                 });
@@ -349,6 +353,38 @@ namespace SocialniSit.Infrastructure.Migrations
                     b.HasOne("SocialniSit.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SocialniSit.Domain.Entities.Follow", b =>
+                {
+                    b.HasOne("SocialniSit.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("FollowedUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SocialniSit.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("FollowerUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SocialniSit.Domain.Entities.Post", b =>
+                {
+                    b.HasOne("SocialniSit.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("SocialniSit.Domain.Entities.UserProfile", b =>
+                {
+                    b.HasOne("SocialniSit.Infrastructure.Identity.ApplicationUser", null)
+                        .WithOne()
+                        .HasForeignKey("SocialniSit.Domain.Entities.UserProfile", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
