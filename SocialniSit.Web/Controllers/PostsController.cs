@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
-using SocialniSit.Application.Posts;
+using SocialniSit.Contracts.Posts;
 using SocialniSit.Web.Models;
 
 namespace SocialniSit.Web.Controllers;

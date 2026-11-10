@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
-using SocialniSit.Application.Accounts;
+using SocialniSit.Contracts.Accounts;
+using SocialniSit.Identity;
 using SocialniSit.Infrastructure.Identity;
 
 namespace SocialniSit.Infrastructure.Accounts;

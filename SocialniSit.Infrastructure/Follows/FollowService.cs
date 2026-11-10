@@ -1,4 +1,4 @@
-using SocialniSit.Application.Follows;
+using SocialniSit.Contracts.Follows;
 using SocialniSit.Domain.Entities;
 
 namespace SocialniSit.Infrastructure.Follows;
@@ -28,7 +28,7 @@ public sealed class FollowService(IFollowRepository repository) : IFollowService
 
     public Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
-        return repository.DeleteAsync(id, cancellationToken);
+        return repository.DeleteByIdAsync(id, cancellationToken);
     }
 
     public async Task ToggleFollowAsync(string followerUserId, string followedUserId, CancellationToken cancellationToken = default)
@@ -47,7 +47,7 @@ public sealed class FollowService(IFollowRepository repository) : IFollowService
             return;
         }
 
-        await repository.RemoveAsync(relation, cancellationToken);
+        await repository.DeleteAsync(relation, cancellationToken);
     }
 
     public async Task<FollowDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)

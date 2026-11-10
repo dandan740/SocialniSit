@@ -1,4 +1,4 @@
-namespace SocialniSit.Application.Accounts;
+namespace SocialniSit.Contracts.Accounts;
 
 public sealed record AdminUserDto(
     string Id,

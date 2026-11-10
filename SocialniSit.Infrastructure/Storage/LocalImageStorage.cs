@@ -1,4 +1,4 @@
-using SocialniSit.Application.Posts;
+using SocialniSit.Contracts.Posts;
 
 namespace SocialniSit.Infrastructure.Storage;
 

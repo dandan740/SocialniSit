@@ -1,8 +1,8 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SocialniSit.Application.Follows;
-using SocialniSit.Application.Profiles;
+using SocialniSit.Contracts.Follows;
+using SocialniSit.Contracts.Profiles;
 
 namespace SocialniSit.Web.Controllers;
 

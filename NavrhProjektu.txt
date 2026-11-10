@@ -67,7 +67,7 @@ a data jsou ukladana do SQLite pomoci Entity Framework Core.
 - Databaze se vyviji pristupem Code-First; kazda zmena modelu se zachycuje migraci EF Core.
 - Obrazky se ukladaji do souboroveho uloziste; databaze uklada pouze cestu a metadata potrebna
   k jejich zobrazeni.
-- Vztahy mezi vlastnimi entitami a uzivateli maji byt vyjadreny databazovymi cizimi klici.
+- Vztahy mezi vlastnimi entitami a uzivateli mají byt vyjadreny databazovymi cizimi klici.
 
 4. NAVRH VRSTEV A ZAVISLOSTI
 
@@ -75,23 +75,32 @@ SocialniSit.Web (Presentation)
 - ASP.NET Core MVC controllery, Areas, Razor Views, ViewModely, validace formulare.
 - Zpracovava HTTP pozadavky, autorizaci a zobrazeni vysledku aplikačních sluzeb.
 
+SocialniSit.Application.Contracts
+- Sdilene kontrakty sluzeb, repository a ulozist souboru vcetne DTO.
+- IRepository<TEntity, TKey> definuje genericke CRUD operace pro repository.
+- Odkazuje na Domain kvuli kontraktum repository pracujicim s entitami.
+
 SocialniSit.Application
-- Kontrakty sluzeb, repository a ulozist souboru.
-- DTO a aplikační use-cases: sprava prispevku, profilu, uctu, sledovani a feedu.
-- Odkazuje na Domain; neobsahuje zavislost na EF Core ani ASP.NET UI.
+- Aplikační use-cases: sprava prispevku, profilu, uctu, sledovani a feedu.
+- Odkazuje na Contracts a Domain; neobsahuje zavislost na EF Core ani ASP.NET UI.
+
+SocialniSit.Identity
+- Obsahuje ApplicationUser odvozene od ASP.NET Core Identity.
+- Je sdileny projektem Domain pro navigacni property a projektem Infrastructure pro Identity/EF Core.
 
 SocialniSit.Domain
-- Domenove entity a pravidla: Post, UserProfile, Follow.
-- Nezavisi na webove ani databazove implementaci.
+- Domenove entity a pravidla: Post, UserProfile, Follow, Comment a PostLike.
+- Odkazuje na Identity kvuli navigacim na ApplicationUser; nezavisi na webove ani databazove implementaci.
 
 SocialniSit.Infrastructure
 - EF Core DbContext, mapovani entit, migrace a provider SQLite databazek.
+- GenericRepository<TEntity, TKey> implementuje sdilene CRUD operace; konkretni repository
+  doplnuji dotazy specificke pro Post, UserProfile a Follow.
 - Implementace repository, Identity sluzeb, ukladani obrazku a registrace zavislosti.
 - Zajistuje pristup k databazi a technickym ulozistim.
 
-Zavislosti smeruji z Web do Application a do konfiguracniho vstupniho bodu Infrastructure.
-Infrastructure implementuje kontrakty Application a pracuje s Domain. Domain zustava
-nezavisly na ostatnich vrstvach.
+Zavislosti smeruji z Web do Application, Infrastructure a Contracts.
+Application i Infrastructure zavisi na Contracts a Domain; Domain pouziva model projektu Identity. Application a Infrastructure zustavaji bez vzajemne zavislosti.
 
 5. NAVRH ENTIT A DATABAZE
 
@@ -109,11 +118,11 @@ hlavni vlastni tabulky aplikace; uzivatelske ID je retezec IdentityUser.Id.
 
 5.2 Posts
 - Id: int, primarni klic.
-- UserId: string, povinny cizi klic na AspNetUsers.Id.
+- UserId: nullable string, cizi klic na AspNetUsers.Id; navigace User.
 - Content: string, povinny text, maximalne 500 znaku.
 - ImagePath: string, nepovinny relativni odkaz na obrazek.
 - CreatedAtUtc: DateTime, cas vytvoreni v UTC.
-- Vztah: jeden uzivatel muze mit mnoho prispevku (AspNetUsers 1:N Posts).
+- Navigace Comments a Likes propojuji prispevek s komentari a lajky.
 
 5.3 UserProfiles
 - Id: int, primarni klic.
@@ -124,29 +133,40 @@ hlavni vlastni tabulky aplikace; uzivatelske ID je retezec IdentityUser.Id.
 - AvatarPath: string, nepovinny relativni odkaz na avatar.
 - CreatedAtUtc: DateTime, cas vytvoreni v UTC.
 - Vztah: uzivatel ma nejvyse jeden profil (AspNetUsers 1:0..1 UserProfiles).
+- Navigace User odkazuje na ApplicationUser.
 
 5.4 Follows
 - Id: int, primarni klic.
-- FollowerUserId: string, povinny cizi klic na AspNetUsers.Id.
-- FollowedUserId: string, povinny cizi klic na AspNetUsers.Id.
+- FollowerUserId a FollowedUserId: povinne cizi klice na AspNetUsers.Id.
+- Navigace Follower a Followed smeruji na oba uzivatele.
 - CreatedAtUtc: DateTime, cas vytvoreni vztahu v UTC.
 - Unikatni slozeny index: (FollowerUserId, FollowedUserId).
 - Omezeni: uzivatel nemuze sledovat sam sebe.
-- Vztahy: uzivatel muze sledovat mnoho uzivatelu a byt sledovan mnoha uzivateli (M:N pres Follows).
 
-5.5 Navrzene referencni akce
-- Posts.UserId -> AspNetUsers.Id: pri odstraneni uzivatele odstranit jeho prispevky (cascade)
-  nebo pouzit omezeni mazani podle schvaleneho pravidla uchovani obsahu.
-- UserProfiles.UserId -> AspNetUsers.Id: cascade delete profilu pri odstraneni uzivatele.
-- Follows.FollowerUserId a Follows.FollowedUserId -> AspNetUsers.Id: cascade delete vztahu
-  sledovani pri odstraneni kterehokoliv ucastnika.
-- Referencni akce je nutne potvrdit s pozadavkem na uchovavani obsahu a nasledne uvest v EF
-  mapovani a Code-First migraci.
+5.5 Comments
+- Id: int, primarni klic; PostId povinny cizi klic na Posts.Id.
+- UserId: nullable cizi klic na AspNetUsers.Id; navigace Post a User.
+- Content: povinny text do 1000 znaku; CreatedAtUtc v UTC.
+- Smazani prispevku maze jeho komentare; smazani uzivatele ponecha komentar bez autora.
+
+5.6 PostLikes
+- Id: int, primarni klic; PostId povinny cizi klic na Posts.Id.
+- UserId: nullable cizi klic na AspNetUsers.Id; navigace Post a User.
+- CreatedAtUtc: cas vytvoreni v UTC.
+- Unikatni slozeny index: (PostId, UserId); mazani prispevku maze souvisejici lajky.
+
+5.7 Referencni akce
+- Posts.UserId -> AspNetUsers.Id: SetNull.
+- UserProfiles.UserId -> AspNetUsers.Id: cascade.
+- Follows.FollowerUserId a FollowedUserId -> AspNetUsers.Id: cascade.
+- Comments.PostId a PostLikes.PostId -> Posts.Id: cascade.
+- Comments.UserId a PostLikes.UserId -> AspNetUsers.Id: SetNull.
 
 6. REPOSITORY A SLUZBY
 
 Priklady repository kontraktu:
-- IPostRepository: nacitani prispevku, feed, pridani, uprava a odstraneni.
+- IRepository<TEntity, TKey>: genericke CRUD operace.
+- IPostRepository: dotazy pro prispevky a feed.
 - IUserProfileRepository: nacitani a ukladani profilu.
 - IFollowRepository: nacitani sledovani a zmena vztahu.
 

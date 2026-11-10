@@ -1,3 +1,5 @@
+using SocialniSit.Identity;
+
 namespace SocialniSit.Domain.Entities;
 
 public sealed class Follow
@@ -35,6 +37,10 @@ public sealed class Follow
     public string FollowedUserId { get; private set; } = string.Empty;
 
     public DateTime CreatedAtUtc { get; private set; }
+
+    public ApplicationUser Follower { get; private set; } = null!;
+
+    public ApplicationUser Followed { get; private set; } = null!;
 
     public void UpdateUsers(string followerUserId, string followedUserId)
     {

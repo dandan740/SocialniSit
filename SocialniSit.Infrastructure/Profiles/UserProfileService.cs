@@ -1,4 +1,4 @@
-using SocialniSit.Application.Profiles;
+using SocialniSit.Contracts.Profiles;
 using SocialniSit.Domain.Entities;
 
 namespace SocialniSit.Infrastructure.Profiles;

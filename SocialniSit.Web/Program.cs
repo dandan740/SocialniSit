@@ -1,21 +1,17 @@
-using SocialniSit.Application.Initialization;
 using SocialniSit.Infrastructure;
+using SocialniSit.Application.Posts;
+using SocialniSit.Contracts.Posts;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<IPostService, PostService>();
 builder.Services.AddInfrastructure(
     builder.Configuration,
     builder.Environment.WebRootPath ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot"));
 
 var app = builder.Build();
-
-await using (var scope = app.Services.CreateAsyncScope())
-{
-    var initializer = scope.ServiceProvider.GetRequiredService<IApplicationInitializer>();
-    await initializer.InitializeAsync();
-}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

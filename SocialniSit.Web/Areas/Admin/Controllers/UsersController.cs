@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SocialniSit.Application.Accounts;
+using SocialniSit.Contracts.Accounts;
 using SocialniSit.Web.Areas.Admin.Models;
 
 namespace SocialniSit.Web.Areas.Admin.Controllers;

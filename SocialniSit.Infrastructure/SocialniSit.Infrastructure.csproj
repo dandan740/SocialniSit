@@ -7,8 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SocialniSit.Application\SocialniSit.Application.csproj" />
     <ProjectReference Include="..\SocialniSit.Domain\SocialniSit.Domain.csproj" />
+    <ProjectReference Include="..\SocialniSit.Application.Contracts\SocialniSit.Application.Contracts.csproj" />
+    <ProjectReference Include="..\SocialniSit.Identity\SocialniSit.Identity.csproj" />
   </ItemGroup>
 
   <ItemGroup>

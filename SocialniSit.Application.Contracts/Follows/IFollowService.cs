@@ -1,4 +1,4 @@
-namespace SocialniSit.Application.Follows;
+namespace SocialniSit.Contracts.Follows;
 
 public interface IFollowService
 {

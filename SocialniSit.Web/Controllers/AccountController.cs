@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using SocialniSit.Application.Accounts;
+using SocialniSit.Contracts.Accounts;
 using SocialniSit.Web.Models;
 
 namespace SocialniSit.Web.Controllers;

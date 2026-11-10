@@ -1,5 +1,5 @@
-using SocialniSit.Application.Follows;
-using SocialniSit.Application.Posts;
+using SocialniSit.Contracts.Follows;
+using SocialniSit.Contracts.Posts;
 
 namespace SocialniSit.Infrastructure.Posts;
 

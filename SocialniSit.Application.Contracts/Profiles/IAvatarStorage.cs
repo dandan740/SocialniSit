@@ -1,6 +1,6 @@
-namespace SocialniSit.Application.Posts;
+namespace SocialniSit.Contracts.Profiles;
 
-public interface IImageStorage
+public interface IAvatarStorage
 {
     Task<string> SaveAsync(Stream image, string fileName, CancellationToken cancellationToken = default);
 

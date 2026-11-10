@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SocialniSit.Application.Posts;
+using SocialniSit.Contracts.Posts;
 using SocialniSit.Web.Areas.Admin.Models;
 
 namespace SocialniSit.Web.Areas.Admin.Controllers;

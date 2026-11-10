@@ -1,4 +1,4 @@
-namespace SocialniSit.Application.Profiles;
+namespace SocialniSit.Contracts.Profiles;
 
 public sealed record UserProfileDto(
     int Id,

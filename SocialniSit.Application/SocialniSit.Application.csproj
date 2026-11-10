@@ -8,6 +8,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SocialniSit.Domain\SocialniSit.Domain.csproj" />
+    <ProjectReference Include="..\SocialniSit.Application.Contracts\SocialniSit.Application.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Accounts\" />
+    <Folder Include="Profiles\" />
   </ItemGroup>
 
 </Project>

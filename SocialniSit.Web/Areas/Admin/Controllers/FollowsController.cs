@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using SocialniSit.Application.Accounts;
-using SocialniSit.Application.Follows;
+using SocialniSit.Contracts.Accounts;
+using SocialniSit.Contracts.Follows;
 using SocialniSit.Web.Areas.Admin.Models;
 
 namespace SocialniSit.Web.Areas.Admin.Controllers;

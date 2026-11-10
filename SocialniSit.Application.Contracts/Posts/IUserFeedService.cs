@@ -1,4 +1,4 @@
-namespace SocialniSit.Application.Posts;
+namespace SocialniSit.Contracts.Posts;
 
 public interface IUserFeedService
 {

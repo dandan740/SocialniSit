@@ -1,4 +1,5 @@
 using SocialniSit.Domain.Entities;
+using SocialniSit.Contracts.Posts;
 
 namespace SocialniSit.Application.Posts;
 

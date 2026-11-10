@@ -1,4 +1,4 @@
-using SocialniSit.Application.Profiles;
+using SocialniSit.Contracts.Profiles;
 
 namespace SocialniSit.Infrastructure.Storage;
 
