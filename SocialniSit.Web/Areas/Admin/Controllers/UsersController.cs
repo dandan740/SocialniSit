@@ -15,7 +15,17 @@ public sealed class UsersController(IAdminUserService users) : Controller
     {
         ViewBag.SuccessMessage = TempData["SuccessMessage"];
         ViewBag.ErrorMessage = TempData["ErrorMessage"];
-        return View(await users.GetAllAsync(cancellationToken));
+        var allUsers = await users.GetAllAsync(cancellationToken);
+        var adminIds = await users.GetAdminIdsAsync(cancellationToken);
+        var model = allUsers.Select(user => new AdminUserViewModel
+        {
+            Id = user.Id,
+            Email = user.Email,
+            UserName = user.UserName,
+            PhoneNumber = user.PhoneNumber,
+            IsAdmin = adminIds.Contains(user.Id)
+        }).ToList();
+        return View(model);
     }
 
     [HttpGet]
@@ -64,7 +74,19 @@ public sealed class UsersController(IAdminUserService users) : Controller
     public async Task<IActionResult> Delete(string id, CancellationToken cancellationToken)
     {
         var user = await users.GetByIdAsync(id, cancellationToken);
-        return user is null ? NotFound() : View(user);
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        return View(new AdminUserViewModel
+        {
+            Id = user.Id,
+            Email = user.Email,
+            UserName = user.UserName,
+            PhoneNumber = user.PhoneNumber,
+            IsAdmin = await users.IsAdminAsync(user.Id, cancellationToken)
+        });
     }
 
     [HttpPost]

@@ -1,12 +1,14 @@
+using SocialniSit.Domain.Entities;
+
 namespace SocialniSit.Contracts.Posts;
 
 public interface IPostService
 {
-    Task<IReadOnlyList<PostDto>> GetLatestAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Post>> GetLatestAsync(CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<PostDto>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Post>> GetAllAsync(CancellationToken cancellationToken = default);
 
-    Task<PostDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+    Task<Post?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
 
     Task CreateAsync(string userId, string content, Stream? image, string? imageFileName, CancellationToken cancellationToken = default);
 

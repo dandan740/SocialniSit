@@ -8,30 +8,32 @@ namespace SocialniSit.Infrastructure.Accounts;
 
 public sealed class IdentityAdminUserService(UserManager<ApplicationUser> userManager) : IAdminUserService
 {
-    public async Task<IReadOnlyList<AdminUserDto>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ApplicationUser>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        var users = await userManager.Users
+        return await userManager.Users
             .AsNoTracking()
             .OrderBy(user => user.Email)
             .ToListAsync(cancellationToken);
-        var admins = await userManager.GetUsersInRoleAsync(IdentityRoles.Admin);
-        var adminIds = admins.Select(user => user.Id).ToHashSet(StringComparer.Ordinal);
-
-        return users
-            .Select(user => Map(user, adminIds.Contains(user.Id)))
-            .ToList();
     }
 
-    public async Task<AdminUserDto?> GetByIdAsync(string id, CancellationToken cancellationToken = default)
+    public Task<ApplicationUser?> GetByIdAsync(string id, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return userManager.FindByIdAsync(id);
+    }
+
+    public async Task<IReadOnlySet<string>> GetAdminIdsAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var admins = await userManager.GetUsersInRoleAsync(IdentityRoles.Admin);
+        return admins.Select(user => user.Id).ToHashSet(StringComparer.Ordinal);
+    }
+
+    public async Task<bool> IsAdminAsync(string id, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var user = await userManager.FindByIdAsync(id);
-        if (user is null)
-        {
-            return null;
-        }
-
-        return Map(user, await userManager.IsInRoleAsync(user, IdentityRoles.Admin));
+        return user is not null && await userManager.IsInRoleAsync(user, IdentityRoles.Admin);
     }
 
     public async Task<AccountResult> UpdateAsync(
@@ -88,10 +90,5 @@ public sealed class IdentityAdminUserService(UserManager<ApplicationUser> userMa
         return result.Succeeded
             ? AccountResult.Success()
             : AccountResult.Failure(result.Errors.Select(error => error.Description));
-    }
-
-    private static AdminUserDto Map(ApplicationUser user, bool isAdmin)
-    {
-        return new AdminUserDto(user.Id, user.Email, user.UserName, user.PhoneNumber, isAdmin);
     }
 }

@@ -12,25 +12,22 @@ public sealed class UserProfileService(
     private const int MaxCityLength = 80;
     private const long MaxAvatarSize = 2 * 1024 * 1024;
 
-    public async Task<UserProfileDto?> GetForCurrentUserAsync(string userId, CancellationToken cancellationToken = default)
+    public Task<UserProfile?> GetForCurrentUserAsync(string userId, CancellationToken cancellationToken = default)
     {
-        var profile = await repository.GetByUserIdAsync(userId, cancellationToken);
-        return profile is null ? null : Map(profile);
+        return repository.GetByUserIdAsync(userId, cancellationToken);
     }
 
-    public async Task<IReadOnlyList<UserProfileDto>> GetAllAsync(CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<UserProfile>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        var profiles = await repository.GetAllAsync(cancellationToken);
-        return profiles.Select(Map).ToList();
+        return repository.GetAllAsync(cancellationToken);
     }
 
-    public async Task<UserProfileDto?> GetPublicProfileAsync(string userId, CancellationToken cancellationToken = default)
+    public Task<UserProfile?> GetPublicProfileAsync(string userId, CancellationToken cancellationToken = default)
     {
-        var profile = await repository.GetByUserIdAsync(userId, cancellationToken);
-        return profile is null ? null : Map(profile);
+        return repository.GetByUserIdAsync(userId, cancellationToken);
     }
 
-    public async Task<UserProfileDto> UpsertAsync(
+    public async Task<UserProfile> UpsertAsync(
         string userId,
         string displayName,
         string? bio,
@@ -78,7 +75,7 @@ public sealed class UserProfileService(
                 profile.Update(displayName, bio, city);
                 profile.SetAvatar(newAvatar);
                 await repository.AddAsync(profile, cancellationToken);
-                return Map(profile);
+                return profile;
             }
 
             existing.Update(displayName, bio, city);
@@ -89,7 +86,7 @@ public sealed class UserProfileService(
 
             existing.SetAvatar(newAvatar);
             await repository.UpdateAsync(existing, cancellationToken);
-            return Map(existing);
+            return existing;
         }
 
         if (existing is null)
@@ -97,7 +94,7 @@ public sealed class UserProfileService(
             var profile = new UserProfile(userId, displayName);
             profile.Update(displayName, bio, city);
             await repository.AddAsync(profile, cancellationToken);
-            return Map(profile);
+            return profile;
         }
 
         existing.Update(displayName, bio, city);
@@ -107,7 +104,7 @@ public sealed class UserProfileService(
         }
 
         await repository.UpdateAsync(existing, cancellationToken);
-        return Map(existing);
+        return existing;
     }
 
     public async Task<bool> DeleteAsync(string userId, CancellationToken cancellationToken = default)
@@ -125,17 +122,5 @@ public sealed class UserProfileService(
         }
 
         return true;
-    }
-
-    private static UserProfileDto Map(UserProfile profile)
-    {
-        return new UserProfileDto(
-            profile.Id,
-            profile.UserId,
-            profile.DisplayName,
-            profile.Bio,
-            profile.City,
-            profile.AvatarPath,
-            profile.CreatedAtUtc);
     }
 }

@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using SocialniSit.Contracts.Posts;
+using SocialniSit.Domain.Entities;
 using SocialniSit.Web.Models;
 
 namespace SocialniSit.Web.Controllers;
@@ -10,7 +11,7 @@ public sealed class PostsController(IPostService posts, IUserFeedService userFee
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        IReadOnlyList<PostDto> feed;
+        IReadOnlyList<Post> feed;
         if (User.Identity?.IsAuthenticated == true)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

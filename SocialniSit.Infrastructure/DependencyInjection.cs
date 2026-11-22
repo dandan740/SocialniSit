@@ -24,8 +24,9 @@ public static class DependencyInjection
         IConfiguration configuration,
         string webRootPath)
     {
-        var connectionString = configuration["ConnectionStrings:DefaultConnection"] ?? "Data Source=socialnisit.db";
-        services.AddDbContext<PostDbContext>(options => options.UseSqlite(connectionString));
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("Connection string 'DefaultConnection' není nakonfigurován.");
+        services.AddDbContext<PostDbContext>(options => options.UseNpgsql(connectionString));
         services.AddIdentity<ApplicationUser, IdentityRole>(options =>
             {
                 options.User.RequireUniqueEmail = true;

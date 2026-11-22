@@ -10,20 +10,14 @@ public sealed class FollowService(IFollowRepository repository) : IFollowService
         return repository.IsFollowingAsync(followerUserId, followedUserId, cancellationToken);
     }
 
-    public async Task<IReadOnlyList<FollowDto>> GetFollowingAsync(string followerUserId, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<Follow>> GetFollowingAsync(string followerUserId, CancellationToken cancellationToken = default)
     {
-        var follows = await repository.GetByFollowerAsync(followerUserId, cancellationToken);
-        return follows
-            .Select(follow => new FollowDto(follow.Id, follow.FollowerUserId, follow.FollowedUserId, follow.CreatedAtUtc))
-            .ToList();
+        return repository.GetByFollowerAsync(followerUserId, cancellationToken);
     }
 
-    public async Task<IReadOnlyList<FollowDto>> GetAllAsync(CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<Follow>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        var follows = await repository.GetAllAsync(cancellationToken);
-        return follows
-            .Select(follow => new FollowDto(follow.Id, follow.FollowerUserId, follow.FollowedUserId, follow.CreatedAtUtc))
-            .ToList();
+        return repository.GetAllAsync(cancellationToken);
     }
 
     public Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
@@ -50,12 +44,9 @@ public sealed class FollowService(IFollowRepository repository) : IFollowService
         await repository.DeleteAsync(relation, cancellationToken);
     }
 
-    public async Task<FollowDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+    public Task<Follow?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        var follow = await repository.GetByIdAsync(id, cancellationToken);
-        return follow is null
-            ? null
-            : new FollowDto(follow.Id, follow.FollowerUserId, follow.FollowedUserId, follow.CreatedAtUtc);
+        return repository.GetByIdAsync(id, cancellationToken);
     }
 
     public async Task<bool> UpdateAsync(int id, string followerUserId, string followedUserId, CancellationToken cancellationToken = default)

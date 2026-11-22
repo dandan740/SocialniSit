@@ -91,7 +91,8 @@ public sealed class FollowsController(IFollowService follows, IAdminUserService 
     private async Task PopulateUsersAsync(EditFollowViewModel model, CancellationToken cancellationToken)
     {
         var allUsers = await users.GetAllAsync(cancellationToken);
-        ViewBag.FollowerUsers = new SelectList(allUsers, nameof(AdminUserDto.Id), nameof(AdminUserDto.Email), model.FollowerUserId);
-        ViewBag.FollowedUsers = new SelectList(allUsers, nameof(AdminUserDto.Id), nameof(AdminUserDto.Email), model.FollowedUserId);
+        var userOptions = allUsers.Select(user => new SelectListItem(user.Email ?? user.UserName ?? user.Id, user.Id)).ToList();
+        ViewBag.FollowerUsers = new SelectList(userOptions, nameof(SelectListItem.Value), nameof(SelectListItem.Text), model.FollowerUserId);
+        ViewBag.FollowedUsers = new SelectList(userOptions, nameof(SelectListItem.Value), nameof(SelectListItem.Text), model.FollowedUserId);
     }
 }

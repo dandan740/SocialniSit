@@ -8,34 +8,19 @@ public sealed class PostService(IPostRepository posts, IImageStorage images) : I
     private const int MaxContentLength = 500;
     private const long MaxImageSize = 5 * 1024 * 1024;
 
-    public async Task<IReadOnlyList<PostDto>> GetLatestAsync(CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<Post>> GetLatestAsync(CancellationToken cancellationToken = default)
     {
-        var postsList = await posts.GetLatestAsync(cancellationToken);
-        return postsList
-            .Select(post => new PostDto(post.Id, post.UserId, post.Content, post.ImagePath, post.CreatedAtUtc))
-            .ToList();
+        return posts.GetLatestAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<PostDto>> GetAllAsync(CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<Post>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        var postsList = await posts.GetAllAsync(cancellationToken);
-        return postsList
-            .Select(post => new PostDto(post.Id, post.UserId, post.Content, post.ImagePath, post.CreatedAtUtc))
-            .ToList();
+        return posts.GetAllAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<PostDto>> GetFeedAsync(string userId, CancellationToken cancellationToken = default)
+    public Task<Post?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        var following = await posts.GetFeedAsync(new[] { userId }, cancellationToken);
-        return following
-            .Select(post => new PostDto(post.Id, post.UserId, post.Content, post.ImagePath, post.CreatedAtUtc))
-            .ToList();
-    }
-
-    public async Task<PostDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
-    {
-        var post = await posts.GetByIdAsync(id, cancellationToken);
-        return post is null ? null : new PostDto(post.Id, post.UserId, post.Content, post.ImagePath, post.CreatedAtUtc);
+        return posts.GetByIdAsync(id, cancellationToken);
     }
 
     public async Task CreateAsync(string userId, string content, Stream? image, string? imageFileName, CancellationToken cancellationToken = default)

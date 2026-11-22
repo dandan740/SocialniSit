@@ -7,7 +7,7 @@ Projekt predstavuje webovou socialni sit pro registraci uzivatelu, tvorbu prispe
 prohlizeni profilu a navazovani vztahu sledovani mezi uzivateli. Aplikace je vytvorena
 jako vicevrstva ASP.NET Core MVC aplikace. Uzivatelske rozhrani je tvoreno Razor Views
 a frameworkem Bootstrap, pristup a uzivatelske ucty zajistuje ASP.NET Core Identity
-a data jsou ukladana do SQLite pomoci Entity Framework Core.
+a data jsou ukladana do PostgreSQL pomoci Entity Framework Core/Npgsql.
 
 2. FUNKCNI POZADAVKY
 
@@ -64,7 +64,7 @@ a data jsou ukladana do SQLite pomoci Entity Framework Core.
   Infrastructure poskytuje jejich implementace a integraci s EF Core/Identity/ulozistem souboru.
 - Repository rozhrani jsou oddelena od jejich implementaci. Pro opakovane CRUD operace lze
   pouzit genericky zaklad repository a specificka rozhrani pro dotazy domenove logiky.
-- Databaze se vyviji pristupem Code-First; kazda zmena modelu se zachycuje migraci EF Core.
+- Databaze se vyvijí pristupem Code-First; kazda zmena modelu se zachycuje migraci EF Core.
 - Obrazky se ukladaji do souboroveho uloziste; databaze uklada pouze cestu a metadata potrebna
   k jejich zobrazeni.
 - Vztahy mezi vlastnimi entitami a uzivateli mají byt vyjadreny databazovymi cizimi klici.
@@ -76,7 +76,8 @@ SocialniSit.Web (Presentation)
 - Zpracovava HTTP pozadavky, autorizaci a zobrazeni vysledku aplikačních sluzeb.
 
 SocialniSit.Application.Contracts
-- Sdilene kontrakty sluzeb, repository a ulozist souboru vcetne DTO.
+- Sdilene kontrakty sluzeb, repository a ulozist souboru bez prezencnich DTO.
+- Razor MVC pouziva domenove entity pro cteni a vlastni ViewModely pro formulare.
 - IRepository<TEntity, TKey> definuje genericke CRUD operace pro repository.
 - Odkazuje na Domain kvuli kontraktum repository pracujicim s entitami.
 
@@ -93,7 +94,7 @@ SocialniSit.Domain
 - Odkazuje na Identity kvuli navigacim na ApplicationUser; nezavisi na webove ani databazove implementaci.
 
 SocialniSit.Infrastructure
-- EF Core DbContext, mapovani entit, migrace a provider SQLite databazek.
+- EF Core DbContext, mapovani entit, migrace a provider PostgreSQL (Npgsql).
 - GenericRepository<TEntity, TKey> implementuje sdilene CRUD operace; konkretni repository
   doplnuji dotazy specificke pro Post, UserProfile a Follow.
 - Implementace repository, Identity sluzeb, ukladani obrazku a registrace zavislosti.
@@ -196,7 +197,7 @@ Controlleru. Sluzby a repository se registruji pomoci Dependency Injection.
 
 V reseni jsou zalozeny projekty SocialniSit.Web, SocialniSit.Application,
 SocialniSit.Infrastructure a SocialniSit.Domain. Jsou implementovany prispevky, profily,
-registrace/prihlaseni, role User/Admin, administrace uzivatelu a prispevku, EF Core/SQLite,
+registrace/prihlaseni, role User/Admin, administrace uzivatelu a prispevku, EF Core/PostgreSQL,
 Identity a migrace.
 
 Nasledujici body jsou soucasti ciloveho navrhu a je treba je overit/doplnit podle aktualniho

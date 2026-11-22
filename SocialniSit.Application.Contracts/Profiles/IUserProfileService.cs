@@ -1,14 +1,16 @@
+using SocialniSit.Domain.Entities;
+
 namespace SocialniSit.Contracts.Profiles;
 
 public interface IUserProfileService
 {
-    Task<UserProfileDto?> GetForCurrentUserAsync(string userId, CancellationToken cancellationToken = default);
+    Task<UserProfile?> GetForCurrentUserAsync(string userId, CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<UserProfileDto>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<UserProfile>> GetAllAsync(CancellationToken cancellationToken = default);
 
-    Task<UserProfileDto?> GetPublicProfileAsync(string userId, CancellationToken cancellationToken = default);
+    Task<UserProfile?> GetPublicProfileAsync(string userId, CancellationToken cancellationToken = default);
 
-    Task<UserProfileDto> UpsertAsync(
+    Task<UserProfile> UpsertAsync(
         string userId,
         string displayName,
         string? bio,
