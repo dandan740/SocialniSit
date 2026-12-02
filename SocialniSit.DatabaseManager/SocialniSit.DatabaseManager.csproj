@@ -11,4 +11,12 @@
 	<ProjectReference Include="..\SocialniSit.Infrastructure\SocialniSit.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+	<Content Include="..\SocialniSit.Web\appsettings.json">
+	  <Link>websettings.json</Link>
+	  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+	</Content>
+  </ItemGroup>
+
 </Project>
