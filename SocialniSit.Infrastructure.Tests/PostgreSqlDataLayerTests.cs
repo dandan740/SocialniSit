@@ -53,6 +53,18 @@ public sealed class PostgreSqlDataLayerTests
         Assert.Equal("Post from integration test", postItem.Content);
         Assert.Equal("integration-user", postItem.AuthorUserName);
 
+        var commentRepository = new CommentRepository(dbContext);
+        await commentRepository.AddAsync(new Comment(post.Id, "integration-user", "A test comment"));
+        var commentItem = Assert.Single(await commentRepository.GetByPostIdsAsync([post.Id]));
+        Assert.Equal("A test comment", commentItem.Content);
+        Assert.Equal("integration-user", commentItem.AuthorUserName);
+
+        var likeRepository = new PostLikeRepository(dbContext);
+        await likeRepository.AddAsync(new PostLike(post.Id, "integration-user"));
+        var likeSummary = Assert.Single(await likeRepository.GetSummariesAsync([post.Id], "integration-user"));
+        Assert.Equal(1, likeSummary.LikeCount);
+        Assert.True(likeSummary.IsLikedByCurrentUser);
+
         var user = await dbContext.Users.SingleAsync(user => user.Id == "integration-user");
         dbContext.Users.Remove(user);
         await dbContext.SaveChangesAsync();
@@ -60,5 +72,9 @@ public sealed class PostgreSqlDataLayerTests
 
         var persistedPost = await dbContext.Posts.SingleAsync(post => post.Id == postItem.Id);
         Assert.Null(persistedPost.UserId);
+        var persistedComment = await dbContext.Comments.SingleAsync();
+        Assert.Null(persistedComment.UserId);
+        var persistedLike = await dbContext.PostLikes.SingleAsync();
+        Assert.Null(persistedLike.UserId);
     }
 }

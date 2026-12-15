@@ -1,18 +1,25 @@
 using System.Diagnostics;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
+using SocialniSit.Application.ViewModels;
 using SocialniSit.Contracts.Posts;
 using SocialniSit.Web.Models;
 
 namespace SocialniSit.Web.Controllers;
 
-public class HomeController(IPostService posts) : Controller
+public class HomeController(IPostService posts, IPostEngagementService engagement) : Controller
 {
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         var feed = await posts.GetForYouAsync(userId, cancellationToken);
-        return View(new PostsPageViewModel { Posts = feed, CurrentUserId = userId });
+        ViewBag.SuccessMessage = TempData["InteractionSuccess"];
+        ViewBag.ErrorMessage = TempData["InteractionError"];
+        return View(new PostsPageViewModel
+        {
+            Posts = await engagement.EnrichAsync(feed, userId, cancellationToken),
+            CurrentUserId = userId
+        });
     }
 
     public IActionResult Privacy()

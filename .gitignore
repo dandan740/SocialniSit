@@ -365,3 +365,4 @@ FodyWeavers.xsd
 # Local social network database and uploaded images
 SocialniSit.Web/*.db
 SocialniSit.Web/wwwroot/uploads/
+/Projekt.txt

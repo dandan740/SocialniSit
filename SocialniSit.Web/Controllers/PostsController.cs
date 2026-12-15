@@ -1,14 +1,14 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using SocialniSit.Application.ViewModels;
 using SocialniSit.Contracts.Posts;
 using SocialniSit.Web.Models;
 
 namespace SocialniSit.Web.Controllers;
 
-public sealed class PostsController(IPostService posts, ILogger<PostsController> logger) : Controller
+public sealed class PostsController(IPostService posts, IPostEngagementService engagement, ILogger<PostsController> logger) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
@@ -29,13 +29,19 @@ public sealed class PostsController(IPostService posts, ILogger<PostsController>
             feed = await posts.GetLatestAsync(cancellationToken);
         }
 
-        return View(new PostsPageViewModel { Posts = feed, CurrentUserId = userId });
+        ViewBag.SuccessMessage = TempData["InteractionSuccess"];
+        ViewBag.ErrorMessage = TempData["InteractionError"];
+        return View(new PostsPageViewModel
+        {
+            Posts = await engagement.EnrichAsync(feed, userId, cancellationToken),
+            CurrentUserId = userId
+        });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(6 * 1024 * 1024)]
-    public async Task<IActionResult> Create(PostsPageViewModel viewModel, CancellationToken cancellationToken)
+    public async Task<IActionResult> Create(CreatePostInputModel input, CancellationToken cancellationToken)
     {
         if (User.Identity?.IsAuthenticated != true)
         {
@@ -48,9 +54,9 @@ public sealed class PostsController(IPostService posts, ILogger<PostsController>
             return Challenge();
         }
 
-        if (viewModel.NewPost.Image is { Length: > 5 * 1024 * 1024 })
+        if (input.Image is { Length: > 5 * 1024 * 1024 })
         {
-            ModelState.AddModelError("NewPost.Image", "Obrázek nesmí být větší než 5 MB.");
+            ModelState.AddModelError(nameof(input.Image), "Obrázek nesmí být větší než 5 MB.");
         }
 
         if (!ModelState.IsValid)
@@ -67,20 +73,20 @@ public sealed class PostsController(IPostService posts, ILogger<PostsController>
         {
             try
             {
-                var image = viewModel.NewPost.Image is { Length: > 0 }
-                    ? viewModel.NewPost.Image.OpenReadStream()
+                var image = input.Image is { Length: > 0 }
+                    ? input.Image.OpenReadStream()
                     : null;
 
                 if (image is not null)
                 {
                     await using (image)
                     {
-                        await posts.CreateAsync(userId, viewModel.NewPost.Content, image, viewModel.NewPost.Image!.FileName, cancellationToken);
+                        await posts.CreateAsync(userId, input.Content, image, input.Image!.FileName, cancellationToken);
                     }
                 }
                 else
                 {
-                    await posts.CreateAsync(userId, viewModel.NewPost.Content, null, null, cancellationToken);
+                    await posts.CreateAsync(userId, input.Content, null, null, cancellationToken);
                 }
 
                 logger.LogInformation("Uživatel {UserId} úspěšně vytvořil příspěvek s obrázkem: {HasImage}", userId, image is not null);
@@ -89,30 +95,94 @@ public sealed class PostsController(IPostService posts, ILogger<PostsController>
             catch (ArgumentException exception)
             {
                 logger.LogWarning(exception, "Vytváření příspěvku bylo zamítnuto pro uživatele {UserId}.", userId);
-                ModelState.AddModelError("NewPost.Image", exception.Message);
+                ModelState.AddModelError(nameof(input.Image), exception.Message);
             }
             catch (IOException exception)
             {
                 logger.LogError(exception, "Nastala chyba při ukládání obrázku uživatele {UserId}.", userId);
-                ModelState.AddModelError("NewPost.Image", "Obrázek se nepodařilo uložit na server.");
+                ModelState.AddModelError(nameof(input.Image), "Obrázek se nepodařilo uložit na server.");
             }
             catch (UnauthorizedAccessException exception)
             {
                 logger.LogError(exception, "Nastala chyba při pokusu o přístup k obrázku uživatele {UserId}.", userId);
-                ModelState.AddModelError("NewPost.Image", "K obrázku není dostatečný přístup.");
+                ModelState.AddModelError(nameof(input.Image), "K obrázku není dostatečný přístup.");
             }
-            catch (DbUpdateException exception)
+            catch (PostCreationException exception)
             {
                 logger.LogError(exception, "Nastala chyba při ukládání příspěvku od uživatele {UserId} do databáze.", userId);
                 ModelState.AddModelError(string.Empty, "Příspěvek se nepodařilo uložit do databáze.");
             }
         }
 
-        viewModel.Posts = User.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(userId)
+        var feed = User.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(userId)
             ? await posts.GetByUserIdAsync(userId, cancellationToken)
             : await posts.GetLatestAsync(cancellationToken);
-        viewModel.CurrentUserId = userId;
-        return View(nameof(Index), viewModel);
+        ViewBag.ErrorMessage = ModelState.Values.SelectMany(value => value.Errors).FirstOrDefault()?.ErrorMessage;
+        return View(nameof(Index), new PostsPageViewModel
+        {
+            Posts = await engagement.EnrichAsync(feed, userId, cancellationToken),
+            CurrentUserId = userId
+        });
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddComment(int postId, string content, string? returnUrl, CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Challenge();
+        }
+
+        try
+        {
+            if (!await engagement.AddCommentAsync(postId, userId, content, cancellationToken))
+            {
+                TempData["InteractionError"] = "Příspěvek již není dostupný.";
+            }
+            else
+            {
+                TempData["InteractionSuccess"] = "Komentář byl přidán.";
+            }
+        }
+        catch (ArgumentException exception)
+        {
+            TempData["InteractionError"] = exception.Message;
+        }
+
+        return RedirectToLocal(returnUrl);
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleLike(int postId, string? returnUrl, CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Challenge();
+        }
+
+        if (!await engagement.ToggleLikeAsync(postId, userId, cancellationToken))
+        {
+            TempData["InteractionError"] = "Příspěvek již není dostupný.";
+        }
+        else
+        {
+            TempData["InteractionSuccess"] = "Stav označení To se mi líbí byl aktualizován.";
+        }
+
+        return RedirectToLocal(returnUrl);
+    }
+
+    private IActionResult RedirectToLocal(string? returnUrl)
+    {
+        return !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)
+            ? LocalRedirect(returnUrl)
+            : RedirectToAction(nameof(Index));
     }
 
     [HttpGet]
@@ -125,8 +195,8 @@ public sealed class PostsController(IPostService posts, ILogger<PostsController>
             return Challenge();
         }
 
-        var post = await posts.GetByIdAsync(id, cancellationToken);
-        if (post is null || post.UserId != userId)
+        var post = await posts.GetOwnAsync(userId, id, cancellationToken);
+        if (post is null)
         {
             return NotFound();
         }
@@ -147,8 +217,8 @@ public sealed class PostsController(IPostService posts, ILogger<PostsController>
 
         if (!ModelState.IsValid)
         {
-            var post = await posts.GetByIdAsync(model.Id, cancellationToken);
-            if (post is null || post.UserId != userId)
+            var post = await posts.GetOwnAsync(userId, model.Id, cancellationToken);
+            if (post is null)
             {
                 return NotFound();
             }

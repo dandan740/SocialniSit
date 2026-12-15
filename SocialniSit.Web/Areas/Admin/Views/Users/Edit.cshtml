@@ -23,6 +23,10 @@
 		<input asp-for="PhoneNumber" class="form-control" autocomplete="tel" />
 		<span asp-validation-for="PhoneNumber" class="text-danger"></span>
 	</div>
+	<div class="form-check mb-3">
+		<input asp-for="IsAdmin" class="form-check-input" />
+		<label asp-for="IsAdmin" class="form-check-label"></label>
+	</div>
 	<button type="submit" class="btn btn-primary">Uložit</button>
 	<a asp-area="Admin" asp-action="Index" class="btn btn-secondary">Zpět</a>
 </form>

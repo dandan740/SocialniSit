@@ -1,8 +1,8 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SocialniSit.Application.ViewModels.Admin;
 using SocialniSit.Contracts.Accounts;
-using SocialniSit.Web.Areas.Admin.Models;
 
 namespace SocialniSit.Web.Areas.Admin.Controllers;
 
@@ -42,7 +42,8 @@ public sealed class UsersController(IAdminUserService users) : Controller
             Id = user.Id,
             Email = user.Email ?? string.Empty,
             UserName = user.UserName ?? string.Empty,
-            PhoneNumber = user.PhoneNumber
+            PhoneNumber = user.PhoneNumber,
+            IsAdmin = await users.IsAdminAsync(user.Id, cancellationToken)
         });
     }
 
@@ -55,7 +56,13 @@ public sealed class UsersController(IAdminUserService users) : Controller
             return View(model);
         }
 
-        var result = await users.UpdateAsync(model.Id, model.Email, model.UserName, model.PhoneNumber, cancellationToken);
+        var currentAdminId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(currentAdminId))
+        {
+            return Forbid();
+        }
+
+        var result = await users.UpdateAsync(model.Id, model.Email, model.UserName, model.PhoneNumber, model.IsAdmin, currentAdminId, cancellationToken);
         if (!result.Succeeded)
         {
             foreach (var error in result.Errors)

@@ -1,0 +1,34 @@
+@model IReadOnlyList<SocialniSit.Contracts.Comments.AdminCommentDto>
+@{
+	ViewData["Title"] = "Správa komentářů";
+}
+
+<h1>Správa komentářů</h1>
+@if (ViewBag.SuccessMessage is string successMessage)
+{
+	<div class="alert alert-success">@successMessage</div>
+}
+<div class="table-responsive">
+	<table class="table table-striped align-middle">
+		<thead><tr><th>ID</th><th>Příspěvek</th><th>Uživatel</th><th>Text</th><th>Vytvořeno</th><th>Akce</th></tr></thead>
+		<tbody>
+		@foreach (var comment in Model)
+		{
+			<tr>
+				<td>@comment.Id</td>
+				<td>@comment.PostId</td>
+				<td>@(comment.UserId ?? "(smazaný uživatel)")</td>
+				<td>@comment.Content</td>
+				<td>@comment.CreatedAtUtc.ToLocalTime().ToString("g")</td>
+				<td class="text-nowrap">
+					<a asp-area="Admin" asp-action="Edit" asp-route-id="@comment.Id" class="btn btn-sm btn-primary">Upravit</a>
+					<form asp-area="Admin" asp-action="DeleteConfirmed" method="post" class="d-inline" onsubmit="return confirm('Opravdu smazat komentář?');">
+						<input type="hidden" name="id" value="@comment.Id" />
+						<button type="submit" class="btn btn-sm btn-outline-danger">Smazat</button>
+					</form>
+				</td>
+			</tr>
+		}
+		</tbody>
+	</table>
+</div>

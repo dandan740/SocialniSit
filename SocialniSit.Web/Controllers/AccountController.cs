@@ -9,12 +9,12 @@ public sealed class AccountController(IAccountService accounts) : Controller
     [HttpGet]
     public IActionResult Register(string? returnUrl = null)
     {
-        return View(new RegisterViewModel { ReturnUrl = returnUrl });
+        return View(new RegisterInputModel { ReturnUrl = returnUrl });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Register(RegisterViewModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> Register(RegisterInputModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
@@ -40,7 +40,7 @@ public sealed class AccountController(IAccountService accounts) : Controller
     [HttpGet]
     public IActionResult Login(string? returnUrl = null)
     {
-        return View(new LoginViewModel { ReturnUrl = returnUrl });
+        return View(new LoginInputModel { ReturnUrl = returnUrl });
     }
 
     [HttpGet]
@@ -51,7 +51,7 @@ public sealed class AccountController(IAccountService accounts) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Login(LoginViewModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> Login(LoginInputModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {

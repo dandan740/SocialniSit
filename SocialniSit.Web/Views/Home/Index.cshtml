@@ -13,6 +13,14 @@
 </header>
 
 <div class="feed-column">
+    @if (ViewBag.SuccessMessage is string successMessage)
+    {
+        <div class="alert alert-success" role="status">@successMessage</div>
+    }
+    @if (ViewBag.ErrorMessage is string errorMessage)
+    {
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
+    }
     @if (Model.Posts.Count == 0)
     {
         <div class="empty-state">
@@ -23,8 +31,9 @@
     }
     else
     {
-        @foreach (var post in Model.Posts)
+        @foreach (var item in Model.Posts)
         {
+            var post = item.Post;
             <article class="card post-card mb-4">
                 <div class="card-body">
                     <header class="post-header">
@@ -39,6 +48,7 @@
                     {
                         <img src="@post.ImagePath" alt="Obrázek u příspěvku" class="post-image" loading="lazy" />
                     }
+                    <partial name="_PostInteractions" model="new PostInteractionsViewModel(item, Model.CurrentUserId, Context.Request.Path.ToString())" />
                 </div>
             </article>
         }

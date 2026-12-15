@@ -1,0 +1,33 @@
+@model IReadOnlyList<SocialniSit.Contracts.PostLikes.AdminPostLikeDto>
+@{
+	ViewData["Title"] = "Správa reakcí";
+}
+
+<h1>Správa reakcí</h1>
+@if (ViewBag.SuccessMessage is string successMessage)
+{
+	<div class="alert alert-success">@successMessage</div>
+}
+<div class="table-responsive">
+	<table class="table table-striped align-middle">
+		<thead><tr><th>ID</th><th>Příspěvek</th><th>Uživatel</th><th>Vytvořeno</th><th>Akce</th></tr></thead>
+		<tbody>
+		@foreach (var like in Model)
+		{
+			<tr>
+				<td>@like.Id</td>
+				<td>@like.PostId</td>
+				<td>@(like.UserId ?? "(smazaný uživatel)")</td>
+				<td>@like.CreatedAtUtc.ToLocalTime().ToString("g")</td>
+				<td class="text-nowrap">
+					<a asp-area="Admin" asp-action="Edit" asp-route-id="@like.Id" class="btn btn-sm btn-primary">Upravit</a>
+					<form asp-area="Admin" asp-action="DeleteConfirmed" method="post" class="d-inline" onsubmit="return confirm('Opravdu smazat reakci?');">
+						<input type="hidden" name="id" value="@like.Id" />
+						<button type="submit" class="btn btn-sm btn-outline-danger">Smazat</button>
+					</form>
+				</td>
+			</tr>
+		}
+		</tbody>
+	</table>
+</div>

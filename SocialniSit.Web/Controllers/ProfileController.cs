@@ -37,7 +37,7 @@ public sealed class ProfileController(IUserProfileService userProfiles) : Contro
         }
 
         var profile = await userProfiles.GetForCurrentUserAsync(userId, cancellationToken);
-        return View(new ProfileEditViewModel
+        return View(new ProfileEditInputModel
         {
             DisplayName = profile?.DisplayName ?? User.Identity?.Name ?? string.Empty,
             Bio = profile?.Bio,
@@ -48,7 +48,7 @@ public sealed class ProfileController(IUserProfileService userProfiles) : Contro
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(ProfileEditViewModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> Edit(ProfileEditInputModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {

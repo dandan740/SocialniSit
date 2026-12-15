@@ -335,6 +335,149 @@ a:hover {
   padding-bottom: clamp(3rem, 6vw, 5rem);
 }
 
+.admin-navigation {
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-surface);
+}
+
+.admin-navigation__inner {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 3.6rem;
+  overflow-x: auto;
+}
+
+.admin-navigation__label {
+  flex: 0 0 auto;
+  margin-right: 0.65rem;
+  color: var(--app-muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.admin-navigation__link {
+  flex: 0 0 auto;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.7rem;
+  color: var(--app-muted);
+  font-size: 0.88rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.admin-navigation__link:hover,
+.admin-navigation__link:focus-visible,
+.admin-navigation__link.active {
+  background: var(--app-surface-alt);
+  color: var(--app-primary);
+}
+
+.admin-area .app-main > h1 {
+  margin-bottom: 1.5rem;
+  font-size: clamp(1.75rem, 3.5vw, 2.4rem);
+}
+
+.admin-area .app-main > p:has(.btn) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1.25rem;
+}
+
+.admin-area .table-responsive {
+  overflow-x: auto;
+  border: 1px solid var(--app-border);
+  border-radius: 1rem;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow);
+}
+
+.admin-area .table {
+  --bs-table-color: var(--app-ink);
+  --bs-table-bg: var(--app-surface);
+  --bs-table-striped-bg: var(--app-surface-alt);
+  --bs-table-striped-color: var(--app-ink);
+  --bs-table-border-color: var(--app-border);
+  margin-bottom: 0;
+}
+
+.admin-area .table thead th {
+  padding: 0.95rem 1rem;
+  background: var(--app-surface-alt);
+  color: var(--app-muted);
+  font-size: 0.76rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-area .table tbody td {
+  padding: 0.9rem 1rem;
+  vertical-align: middle;
+}
+
+.admin-area .table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-area .table .btn,
+.admin-area .btn {
+  border-radius: 0.7rem;
+  font-weight: 600;
+}
+
+.admin-area .table .btn-sm {
+  --bs-btn-padding-y: 0.35rem;
+  --bs-btn-padding-x: 0.65rem;
+}
+
+.admin-area .app-main > form:not(.d-inline) {
+  padding: clamp(1.2rem, 3vw, 1.75rem);
+  border: 1px solid var(--app-border);
+  border-radius: 1rem;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow);
+}
+
+.admin-area .form-control,
+.admin-area .form-select {
+  border-color: var(--app-border);
+  border-radius: 0.7rem;
+  background-color: var(--app-surface);
+  color: var(--app-ink);
+}
+
+.admin-area .form-control:focus,
+.admin-area .form-select:focus {
+  border-color: var(--app-primary);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--app-primary) 20%, transparent);
+}
+
+.admin-area .text-muted {
+  color: var(--app-muted) !important;
+}
+
+@media (max-width: 575.98px) {
+  .admin-navigation__inner {
+    margin-inline: 0;
+    padding-inline: 0.75rem;
+  }
+
+  .admin-navigation__label {
+    display: none;
+  }
+
+  .admin-area .table thead th,
+  .admin-area .table tbody td {
+    padding-inline: 0.7rem;
+  }
+}
+
 .page-heading {
   display: flex;
   align-items: flex-end;
@@ -452,6 +595,18 @@ a:hover {
   border: 1px solid var(--app-border);
   border-radius: 0.9rem;
   object-fit: cover;
+}
+
+.post-comment {
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--app-surface-alt);
+  overflow-wrap: anywhere;
+}
+
+.post-comment time {
+  display: block;
+  margin-top: 0.2rem;
 }
 
 .empty-state {

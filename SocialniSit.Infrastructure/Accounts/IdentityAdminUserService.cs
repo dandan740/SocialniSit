@@ -43,6 +43,8 @@ public sealed class IdentityAdminUserService(UserManager<ApplicationUser> userMa
         string email,
         string userName,
         string? phoneNumber,
+        bool isAdmin,
+        string currentAdminId,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -52,11 +54,40 @@ public sealed class IdentityAdminUserService(UserManager<ApplicationUser> userMa
             return AccountResult.Failure(["Uživatel nebyl nalezen."]);
         }
 
+        var currentlyAdmin = await userManager.IsInRoleAsync(user, IdentityRoles.Admin);
+        if (currentlyAdmin && !isAdmin)
+        {
+            if (string.Equals(id, currentAdminId, StringComparison.Ordinal))
+            {
+                return AccountResult.Failure(["Nemůžete odebrat vlastní roli správce."]);
+            }
+
+            var admins = await userManager.GetUsersInRoleAsync(IdentityRoles.Admin);
+            if (admins.Count <= 1)
+            {
+                return AccountResult.Failure(["Nelze odebrat roli poslednímu správci."]);
+            }
+        }
+
         user.Email = email.Trim();
         user.UserName = userName.Trim();
         user.PhoneNumber = string.IsNullOrWhiteSpace(phoneNumber) ? null : phoneNumber.Trim();
 
         var result = await userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+        {
+            return AccountResult.Failure(result.Errors.Select(error => error.Description));
+        }
+
+        if (isAdmin && !currentlyAdmin)
+        {
+            result = await userManager.AddToRoleAsync(user, IdentityRoles.Admin);
+        }
+        else if (!isAdmin && currentlyAdmin)
+        {
+            result = await userManager.RemoveFromRoleAsync(user, IdentityRoles.Admin);
+        }
+
         return result.Succeeded
             ? AccountResult.Success()
             : AccountResult.Failure(result.Errors.Select(error => error.Description));

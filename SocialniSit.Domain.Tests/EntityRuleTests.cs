@@ -38,4 +38,26 @@ public sealed class EntityRuleTests
 
         Assert.Throws<ArgumentException>(() => new Comment(1, "user-1", longContent));
     }
+
+    [Fact]
+    public void Comment_UpdateContentTrimsAndValidatesText()
+    {
+        var comment = new Comment(1, "user-1", "Original");
+
+        comment.UpdateContent("  Updated  ");
+
+        Assert.Equal("Updated", comment.Content);
+        Assert.Throws<ArgumentException>(() => comment.UpdateContent(" "));
+    }
+
+    [Fact]
+    public void PostLike_UpdateTargetChangesPostAndUser()
+    {
+        var like = new PostLike(1, "user-1");
+
+        like.UpdateTarget(2, "user-2");
+
+        Assert.Equal(2, like.PostId);
+        Assert.Equal("user-2", like.UserId);
+    }
 }

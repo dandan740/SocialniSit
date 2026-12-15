@@ -16,26 +16,17 @@
     {
         <div class="alert alert-success mb-4" role="status">@successMessage</div>
     }
+    @if (ViewBag.ErrorMessage is string errorMessage)
+    {
+        <div class="alert alert-danger mb-4" role="alert">@errorMessage</div>
+    }
 
     @if (Model.CurrentUserId is not null)
     {
         <section class="card composer-card mb-4">
             <div class="card-body">
                 <h2 class="h5 card-title">Přidat příspěvek</h2>
-                <form asp-action="Create" method="post" enctype="multipart/form-data">
-                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                    <div class="mb-3">
-                        <label asp-for="NewPost.Content" class="form-label"></label>
-                        <textarea asp-for="NewPost.Content" class="form-control" rows="3" maxlength="500"></textarea>
-                        <span asp-validation-for="NewPost.Content" class="text-danger"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="NewPost.Image" class="form-label"></label>
-                        <input asp-for="NewPost.Image" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" />
-                        <span asp-validation-for="NewPost.Image" class="text-danger"></span>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Publikovat</button>
-                </form>
+                <partial name="_CreatePostForm" model="new CreatePostInputModel()" />
             </div>
         </section>
     }
@@ -56,8 +47,9 @@
     }
     else
     {
-        @foreach (var post in Model.Posts)
+        @foreach (var item in Model.Posts)
         {
+            var post = item.Post;
             var isOwnPost = Model.CurrentUserId is not null && post.UserId == Model.CurrentUserId;
             var authorName = isOwnPost ? "Vy" : post.AuthorUserName ?? "Uživatel";
 
@@ -84,6 +76,7 @@
                             </form>
                         </div>
                     }
+                    <partial name="_PostInteractions" model="new PostInteractionsViewModel(item, Model.CurrentUserId, Context.Request.Path.ToString())" />
                 </div>
             </article>
         }

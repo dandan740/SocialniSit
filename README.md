@@ -12,6 +12,10 @@ Aplikace je rozdělena do několika vrstvových projektů, což zajišťuje odd�
 
 MVC views dostávají specializované DTO a view modely (například `PostListItem`, `UserProfileDto` a administrační modely), nikoli doménové entity. Vazby na Identity jsou konfigurovány v Infrastructure, ne jako navigace v Domain.
 
+Administrační část umožňuje spravovat uživatele a jejich roli, profily, příspěvky, sledování, komentáře a reakce. Změny komentářů a reakcí procházejí aplikačními službami; administrátor nemůže odebrat roli sám sobě ani poslednímu správci.
+
+Přihlášení uživatelé mohou u příspěvků přidávat a odebírat Like a vkládat komentáře; přehled počtu reakcí a komentáře se zobrazují na hlavní stránce i v seznamu příspěvků.
+
 ## Databáze PostgreSQL
 
 Aplikace používá PostgreSQL přes Entity Framework Core/Npgsql. Databáze musí být před spuštěním inicializátoru vytvořená a dosažitelná z prostředí aplikace. Connection string se předává jako `ConnectionStrings__DefaultConnection`; přihlašovací údaje neukládejte do repozitáře.

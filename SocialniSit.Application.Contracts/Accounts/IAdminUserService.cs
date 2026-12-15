@@ -15,6 +15,8 @@ public interface IAdminUserService
         string email,
         string userName,
         string? phoneNumber,
+        bool isAdmin,
+        string currentAdminId,
         CancellationToken cancellationToken = default);
 
     Task<AccountResult> DeleteAsync(

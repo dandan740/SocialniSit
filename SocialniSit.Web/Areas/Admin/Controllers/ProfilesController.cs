@@ -25,7 +25,7 @@ public sealed class ProfilesController(IUserProfileService profiles) : Controlle
             return NotFound();
         }
 
-        return View(new EditUserProfileViewModel
+        return View(new EditUserProfileInputModel
         {
             UserId = profile.UserId,
             DisplayName = profile.DisplayName,
@@ -37,7 +37,7 @@ public sealed class ProfilesController(IUserProfileService profiles) : Controlle
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(EditUserProfileViewModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> Edit(EditUserProfileInputModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {

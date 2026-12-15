@@ -6,6 +6,8 @@ using SocialniSit.Contracts.Accounts;
 using SocialniSit.Contracts.Posts;
 using SocialniSit.Contracts.Profiles;
 using SocialniSit.Contracts.Follows;
+using SocialniSit.Contracts.Comments;
+using SocialniSit.Contracts.PostLikes;
 using SocialniSit.Identity;
 using SocialniSit.Infrastructure.Accounts;
 using SocialniSit.Infrastructure.Identity;
@@ -43,6 +45,8 @@ public static class DependencyInjection
         services.AddScoped<IAdminUserService, IdentityAdminUserService>();
         services.AddScoped<IUserProfileRepository, UserProfileRepository>();
         services.AddScoped<IFollowRepository, FollowRepository>();
+        services.AddScoped<ICommentRepository, CommentRepository>();
+        services.AddScoped<IPostLikeRepository, PostLikeRepository>();
         services.AddSingleton<IImageStorage>(new LocalImageStorage(Path.Combine(webRootPath, "uploads")));
         services.AddSingleton<IAvatarStorage>(new LocalAvatarStorage(Path.Combine(webRootPath, "uploads")));
         return services;

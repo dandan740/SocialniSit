@@ -46,4 +46,20 @@ public sealed class Comment
     public DateTime CreatedAtUtc { get; private set; }
 
     public Post Post { get; private set; } = null!;
+
+    public void UpdateContent(string content)
+    {
+        if (string.IsNullOrWhiteSpace(content))
+        {
+            throw new ArgumentException("Text komentáře nesmí být prázdný.", nameof(content));
+        }
+
+        var normalizedContent = content.Trim();
+        if (normalizedContent.Length > 1000)
+        {
+            throw new ArgumentException("Komentář nesmí být delší než 1000 znaků.", nameof(content));
+        }
+
+        Content = normalizedContent;
+    }
 }

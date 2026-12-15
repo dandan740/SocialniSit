@@ -1,0 +1,25 @@
+@model EditPostLikeViewModel
+@{
+	ViewData["Title"] = "Upravit reakci";
+}
+
+<h1>Upravit reakci</h1>
+<form asp-area="Admin" asp-action="Edit" method="post" class="col-lg-8">
+	<input asp-for="Id" type="hidden" />
+	<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+	<div class="mb-3">
+		<label asp-for="PostId" class="form-label"></label>
+		<select asp-for="PostId" asp-items="ViewBag.Posts" class="form-select"><option value="0">Vyberte příspěvek</option></select>
+		<span asp-validation-for="PostId" class="text-danger"></span>
+	</div>
+	<div class="mb-3">
+		<label asp-for="UserId" class="form-label"></label>
+		<select asp-for="UserId" asp-items="ViewBag.Users" class="form-select"><option value="">Vyberte uživatele</option></select>
+		<span asp-validation-for="UserId" class="text-danger"></span>
+	</div>
+	<button type="submit" class="btn btn-primary">Uložit</button>
+	<a asp-area="Admin" asp-action="Index" class="btn btn-secondary">Zpět</a>
+</form>
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

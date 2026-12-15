@@ -1,0 +1,54 @@
+@model PostInteractionsViewModel
+
+<section class="post-interactions mt-3 pt-3 border-top" aria-label="Interakce s příspěvkem">
+	<div class="d-flex align-items-center gap-3 mb-3">
+		@if (Model.CurrentUserId is not null)
+		{
+			<form asp-area="" asp-controller="Posts" asp-action="ToggleLike" method="post">
+				<input type="hidden" name="postId" value="@Model.Item.Post.Id" />
+				<input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+				<button type="submit" class="btn btn-sm @(Model.Item.IsLikedByCurrentUser ? "btn-primary" : "btn-outline-primary")" aria-pressed="@Model.Item.IsLikedByCurrentUser">
+					@(Model.Item.IsLikedByCurrentUser ? "Líbí se vám" : "To se mi líbí") · @Model.Item.LikeCount
+				</button>
+			</form>
+		}
+		else
+		{
+			<a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-sm btn-outline-primary">
+				To se mi líbí · @Model.Item.LikeCount
+			</a>
+		}
+		<span class="text-muted">@Model.Item.Comments.Count komentářů</span>
+	</div>
+
+	@if (Model.Item.Comments.Count > 0)
+	{
+		<div class="post-comments mb-3">
+			@foreach (var comment in Model.Item.Comments)
+			{
+				<div class="post-comment mb-2">
+					<strong>@(comment.AuthorUserName ?? "Uživatel")</strong>
+					<span>@comment.Content</span>
+					<time class="text-muted small" datetime="@comment.CreatedAtUtc.ToString("O")">@comment.CreatedAtUtc.ToLocalTime().ToString("g")</time>
+				</div>
+			}
+		</div>
+	}
+
+	@if (Model.CurrentUserId is not null)
+	{
+		<form asp-area="" asp-controller="Posts" asp-action="AddComment" method="post" class="post-comment-form">
+			<input type="hidden" name="postId" value="@Model.Item.Post.Id" />
+			<input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+			<label class="visually-hidden" for="comment-@Model.Item.Post.Id">Přidat komentář</label>
+			<div class="input-group">
+				<input id="comment-@Model.Item.Post.Id" name="content" class="form-control" maxlength="1000" required placeholder="Napište komentář..." />
+				<button type="submit" class="btn btn-outline-secondary">Odeslat</button>
+			</div>
+		</form>
+	}
+	else
+	{
+		<a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl">Přihlaste se a přidejte komentář</a>
+	}
+</section>

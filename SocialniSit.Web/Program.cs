@@ -12,26 +12,6 @@ builder.Services.AddInfrastructure(
 
 var app = builder.Build();
 
-// Logovani chyb po tom co to po stopadesate spadne
-AppDomain.CurrentDomain.UnhandledException += (sender, e) =>
-{
-    var exception = e.ExceptionObject as Exception;
-    if (exception != null)
-    {
-        app.Logger.LogCritical(exception, "Unhandled exception. Is terminating: {IsTerminating}", e.IsTerminating);
-    }
-    else
-    {
-        app.Logger.LogCritical("Unhandled exception object is not an Exception: {ExceptionObject}", e.ExceptionObject);
-        app.Logger.LogCritical("Is terminating: {IsTerminating}", e.IsTerminating);
-    }
-};
-
-app.Lifetime.ApplicationStopping.Register(() =>
-{
-    app.Logger.LogWarning("Application is stopping.");
-});
-
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {

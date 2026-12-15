@@ -23,6 +23,19 @@ public sealed class PostService(IPostRepository posts, IImageStorage images) : I
         return posts.GetByIdAsync(id, cancellationToken);
     }
 
+    public async Task<PostEditDto?> GetOwnAsync(string userId, int id, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return null;
+        }
+
+        var post = await posts.GetByIdAsync(id, cancellationToken);
+        return post is not null && post.UserId == userId
+            ? new PostEditDto(post.Id, post.Content, post.ImagePath)
+            : null;
+    }
+
     public Task<IReadOnlyList<PostListItem>> GetForYouAsync(string? excludedUserId, CancellationToken cancellationToken = default)
     {
         return posts.GetForYouAsync(excludedUserId, cancellationToken);
@@ -63,14 +76,26 @@ public sealed class PostService(IPostRepository posts, IImageStorage images) : I
         {
             await posts.AddAsync(post, cancellationToken);
         }
-        catch
+        catch (Exception exception)
         {
             if (imagePath is not null)
             {
-                await images.DeleteAsync(imagePath, cancellationToken);
+                try
+                {
+                    await images.DeleteAsync(imagePath, CancellationToken.None);
+                }
+                catch (Exception cleanupException)
+                {
+                    throw new AggregateException("Příspěvek ani nahraný obrázek se nepodařilo uložit nebo uklidit.", exception, cleanupException);
+                }
             }
 
-            throw;
+            if (exception is OperationCanceledException)
+            {
+                throw;
+            }
+
+            throw new PostCreationException(exception);
         }
     }
 
