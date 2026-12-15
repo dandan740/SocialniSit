@@ -27,7 +27,7 @@ public sealed class PostDbContext(DbContextOptions<PostDbContext> options) : Ide
             entity.Property(post => post.Content).HasMaxLength(500).IsRequired();
             entity.Property(post => post.ImagePath).HasMaxLength(255);
             entity.Property(post => post.CreatedAtUtc).IsRequired();
-            entity.HasOne(post => post.User)
+            entity.HasOne<ApplicationUser>()
                 .WithMany()
                 .HasForeignKey(post => post.UserId)
                 .OnDelete(DeleteBehavior.SetNull);
@@ -43,7 +43,7 @@ public sealed class PostDbContext(DbContextOptions<PostDbContext> options) : Ide
             entity.Property(profile => profile.City).HasMaxLength(80);
             entity.Property(profile => profile.AvatarPath).HasMaxLength(255);
             entity.Property(profile => profile.CreatedAtUtc).IsRequired();
-            entity.HasOne(profile => profile.User)
+            entity.HasOne<ApplicationUser>()
                 .WithOne()
                 .HasForeignKey<UserProfile>(profile => profile.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
@@ -56,11 +56,11 @@ public sealed class PostDbContext(DbContextOptions<PostDbContext> options) : Ide
             entity.Property(follow => follow.FollowedUserId).HasMaxLength(255).IsRequired();
             entity.HasIndex(follow => new { follow.FollowerUserId, follow.FollowedUserId }).IsUnique();
             entity.Property(follow => follow.CreatedAtUtc).IsRequired();
-            entity.HasOne(follow => follow.Follower)
+            entity.HasOne<ApplicationUser>()
                 .WithMany()
                 .HasForeignKey(follow => follow.FollowerUserId)
                 .OnDelete(DeleteBehavior.Cascade);
-            entity.HasOne(follow => follow.Followed)
+            entity.HasOne<ApplicationUser>()
                 .WithMany()
                 .HasForeignKey(follow => follow.FollowedUserId)
                 .OnDelete(DeleteBehavior.Cascade);
@@ -77,7 +77,7 @@ public sealed class PostDbContext(DbContextOptions<PostDbContext> options) : Ide
                 .WithMany(post => post.Comments)
                 .HasForeignKey(comment => comment.PostId)
                 .OnDelete(DeleteBehavior.Cascade);
-            entity.HasOne(comment => comment.User)
+            entity.HasOne<ApplicationUser>()
                 .WithMany()
                 .HasForeignKey(comment => comment.UserId)
                 .OnDelete(DeleteBehavior.SetNull);
@@ -93,7 +93,7 @@ public sealed class PostDbContext(DbContextOptions<PostDbContext> options) : Ide
                 .WithMany(post => post.Likes)
                 .HasForeignKey(like => like.PostId)
                 .OnDelete(DeleteBehavior.Cascade);
-            entity.HasOne(like => like.User)
+            entity.HasOne<ApplicationUser>()
                 .WithMany()
                 .HasForeignKey(like => like.UserId)
                 .OnDelete(DeleteBehavior.SetNull);

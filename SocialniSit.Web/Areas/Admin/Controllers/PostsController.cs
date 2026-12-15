@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SocialniSit.Contracts.Posts;
-using SocialniSit.Domain.Entities;
 using SocialniSit.Web.Areas.Admin.Models;
 
 namespace SocialniSit.Web.Areas.Admin.Controllers;
@@ -14,7 +13,11 @@ public sealed class PostsController(IPostService posts) : Controller
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         ViewBag.SuccessMessage = TempData["SuccessMessage"];
-        return View(await posts.GetAllAsync(cancellationToken));
+        var allPosts = await posts.GetAllAsync(cancellationToken);
+        var model = allPosts
+            .Select(post => new AdminPostViewModel(post.Id, post.Content, post.CreatedAtUtc, post.ImagePath))
+            .ToList();
+        return View(model);
     }
 
     [HttpGet]
@@ -59,7 +62,7 @@ public sealed class PostsController(IPostService posts) : Controller
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         var post = await posts.GetByIdAsync(id, cancellationToken);
-        return post is null ? NotFound() : View(post);
+        return post is null ? NotFound() : View(new AdminPostViewModel(post.Id, post.Content, post.CreatedAtUtc, post.ImagePath));
     }
 
     [HttpPost]

@@ -1,8 +1,10 @@
 <Solution>
   <Project Path="SocialniSit.Application/SocialniSit.Application.csproj" />
+  <Project Path="SocialniSit.Domain.Tests/SocialniSit.Domain.Tests.csproj" />
   <Project Path="SocialniSit.Domain/SocialniSit.Domain.csproj" />
   <Project Path="SocialniSit.Identity/SocialniSit.Identity.csproj" />
   <Project Path="SocialniSit.Application.Contracts/SocialniSit.Application.Contracts.csproj" />
+  <Project Path="SocialniSit.Infrastructure.Tests/SocialniSit.Infrastructure.Tests.csproj" />
   <Project Path="SocialniSit.Infrastructure/SocialniSit.Infrastructure.csproj" />
   <Project Path="SocialniSit.DatabaseManager/SocialniSit.DatabaseManager.csproj" />
   <Project Path="SocialniSit.Web/SocialniSit.Web.csproj" />

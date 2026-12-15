@@ -1,7 +1,7 @@
 using SocialniSit.Contracts.Profiles;
 using SocialniSit.Domain.Entities;
 
-namespace SocialniSit.Infrastructure.Profiles;
+namespace SocialniSit.Application.Profiles;
 
 public sealed class UserProfileService(
     IUserProfileRepository repository,
@@ -12,22 +12,25 @@ public sealed class UserProfileService(
     private const int MaxCityLength = 80;
     private const long MaxAvatarSize = 2 * 1024 * 1024;
 
-    public Task<UserProfile?> GetForCurrentUserAsync(string userId, CancellationToken cancellationToken = default)
+    public async Task<UserProfileDto?> GetForCurrentUserAsync(string userId, CancellationToken cancellationToken = default)
     {
-        return repository.GetByUserIdAsync(userId, cancellationToken);
+        var profile = await repository.GetByUserIdAsync(userId, cancellationToken);
+        return profile is null ? null : ToDto(profile);
     }
 
-    public Task<IReadOnlyList<UserProfile>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<UserProfileDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        return repository.GetAllAsync(cancellationToken);
+        var profiles = await repository.GetAllAsync(cancellationToken);
+        return profiles.Select(ToDto).ToList();
     }
 
-    public Task<UserProfile?> GetPublicProfileAsync(string userId, CancellationToken cancellationToken = default)
+    public async Task<UserProfileDto?> GetPublicProfileAsync(string userId, CancellationToken cancellationToken = default)
     {
-        return repository.GetByUserIdAsync(userId, cancellationToken);
+        var profile = await repository.GetByUserIdAsync(userId, cancellationToken);
+        return profile is null ? null : ToDto(profile);
     }
 
-    public async Task<UserProfile> UpsertAsync(
+    public async Task<UserProfileDto> UpsertAsync(
         string userId,
         string displayName,
         string? bio,
@@ -68,14 +71,11 @@ public sealed class UserProfileService(
             var newAvatar = await storage.SaveAsync(avatar, avatarFileName, cancellationToken);
             if (existing is null)
             {
-                var profile = new UserProfile(userId, displayName)
-                {
-                    // initialization is done via setters below
-                };
+                var profile = new UserProfile(userId, displayName);
                 profile.Update(displayName, bio, city);
                 profile.SetAvatar(newAvatar);
                 await repository.AddAsync(profile, cancellationToken);
-                return profile;
+                return ToDto(profile);
             }
 
             existing.Update(displayName, bio, city);
@@ -86,7 +86,7 @@ public sealed class UserProfileService(
 
             existing.SetAvatar(newAvatar);
             await repository.UpdateAsync(existing, cancellationToken);
-            return existing;
+            return ToDto(existing);
         }
 
         if (existing is null)
@@ -94,7 +94,7 @@ public sealed class UserProfileService(
             var profile = new UserProfile(userId, displayName);
             profile.Update(displayName, bio, city);
             await repository.AddAsync(profile, cancellationToken);
-            return profile;
+            return ToDto(profile);
         }
 
         existing.Update(displayName, bio, city);
@@ -104,7 +104,32 @@ public sealed class UserProfileService(
         }
 
         await repository.UpdateAsync(existing, cancellationToken);
-        return existing;
+        return ToDto(existing);
+    }
+
+    public async Task<bool> RemoveAvatarAsync(string userId, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            throw new ArgumentException("User ID cannot be null or empty.", nameof(userId));
+        }
+
+        var profile = await repository.GetByUserIdAsync(userId, cancellationToken);
+        if (profile is null)
+        {
+            return false;
+        }
+
+        var avatarPath = profile.AvatarPath;
+        if (string.IsNullOrWhiteSpace(avatarPath))
+        {
+            return true;
+        }
+
+        profile.SetAvatar(null);
+        await repository.UpdateAsync(profile, cancellationToken);
+        await storage.DeleteAsync(avatarPath, cancellationToken);
+        return true;
     }
 
     public async Task<bool> DeleteAsync(string userId, CancellationToken cancellationToken = default)
@@ -123,4 +148,7 @@ public sealed class UserProfileService(
 
         return true;
     }
+
+    private static UserProfileDto ToDto(UserProfile profile) =>
+        new(profile.UserId, profile.DisplayName, profile.Bio, profile.City, profile.AvatarPath, profile.CreatedAtUtc);
 }

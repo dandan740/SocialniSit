@@ -1,5 +1,17 @@
 # SocialniSit
 
+## Architektura
+
+Aplikace je rozdělena do několika vrstvových projektů, což zajišťuje oddělení jednotlivých částí systému a usnadňuje údržbu a rozvoj aplikace.
+
+* **Domain**: Obsahuje obchodní objekty a pravidla. Tato vrstva není závislá na ASP.NET Identity.
+* **Application**: Obsahuje aplikační případy užití; projekt Application.Contracts definuje jejich rozhraní a DTO.
+* **Infrastructure**: Zajišťuje technické detaily jako jsou Entity Framework Core/PostgreSQL, Identity, repozitáře a úložiště souborů. Tato vrstva implementuje perzistenční, Identity a storage adaptéry.
+* **Web**: Prezentuje aplikační rozhraní a slouží jako kořen kompozice, který volá `AddApplication` a `AddInfrastructure`.
+* **DatabaseManager**: Samostatně spustitelný projekt pro migrace a seeding databáze.
+
+MVC views dostávají specializované DTO a view modely (například `PostListItem`, `UserProfileDto` a administrační modely), nikoli doménové entity. Vazby na Identity jsou konfigurovány v Infrastructure, ne jako navigace v Domain.
+
 ## Databáze PostgreSQL
 
 Aplikace používá PostgreSQL přes Entity Framework Core/Npgsql. Databáze musí být před spuštěním inicializátoru vytvořená a dosažitelná z prostředí aplikace. Connection string se předává jako `ConnectionStrings__DefaultConnection`; přihlašovací údaje neukládejte do repozitáře.
@@ -20,3 +32,19 @@ dotnet run --project .\SocialniSit.Web\SocialniSit.Web.csproj
 ```
 
 Pro vzdálené/produkční PostgreSQL nakonfigurujte TLS s ověřením certifikátu serveru (`SSL Mode=VerifyFull`) a důvěryhodnou CA, omezte síťový přístup databáze na aplikační hosty a použijte dedikovaného databázového uživatele s minimálními potřebnými oprávněními. Přístupová hesla nastavujte přes tajný store hostingu nebo proměnné prostředí.
+
+## Testy
+
+Pro spuštění testů použijte následující příkaz:
+
+```powershell
+dotnet test .\SocialniSit.slnx
+```
+
+Pokud chcete spustit integrační testy s PostgreSQL podporou běžícími v Dockeru, nastavte proměnnou prostředí `$env:SOCIALNISIT_RUN_POSTGRES_TESTS = "1"` a spusťte následující příkaz:
+
+```powershell
+dotnet test .\SocialniSit.Infrastructure.Tests\SocialniSit.Infrastructure.Tests.csproj
+```
+
+Upozorňujeme, že pro tyto integrační testy je vyžadován Docker.

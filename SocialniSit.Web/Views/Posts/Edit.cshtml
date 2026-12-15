@@ -1,0 +1,38 @@
+@model EditMyPostViewModel
+@{
+    ViewData["Title"] = "Upravit příspěvek";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <section class="card">
+            <div class="card-body">
+                <header class="page-heading">
+                    <div>
+                        <p class="eyebrow">PŘÍSPĚVEK</p>
+                        <h1>Upravit příspěvek</h1>
+                    </div>
+                </header>
+                <form asp-action="Edit" method="post">
+                    <input asp-for="Id" type="hidden" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <div class="mb-3">
+                        <label asp-for="Content" class="form-label"></label>
+                        <textarea asp-for="Content" class="form-control" rows="5" maxlength="500"></textarea>
+                        <span asp-validation-for="Content" class="text-danger"></span>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+                    {
+                        <img src="@Model.ImagePath" alt="Obrázek příspěvku" class="post-image mb-3" />
+                    }
+                    <button type="submit" class="btn btn-primary">Uložit</button>
+                    <a asp-action="Index" class="btn btn-secondary">Zpět</a>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -8,7 +8,7 @@ public sealed class PostService(IPostRepository posts, IImageStorage images) : I
     private const int MaxContentLength = 500;
     private const long MaxImageSize = 5 * 1024 * 1024;
 
-    public Task<IReadOnlyList<Post>> GetLatestAsync(CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<PostListItem>> GetLatestAsync(CancellationToken cancellationToken = default)
     {
         return posts.GetLatestAsync(cancellationToken);
     }
@@ -21,6 +21,16 @@ public sealed class PostService(IPostRepository posts, IImageStorage images) : I
     public Task<Post?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return posts.GetByIdAsync(id, cancellationToken);
+    }
+
+    public Task<IReadOnlyList<PostListItem>> GetForYouAsync(string? excludedUserId, CancellationToken cancellationToken = default)
+    {
+        return posts.GetForYouAsync(excludedUserId, cancellationToken);
+    }
+
+    public Task<IReadOnlyList<PostListItem>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default)
+    {
+        return posts.GetByUserIdAsync(userId, cancellationToken);
     }
 
     public async Task CreateAsync(string userId, string content, Stream? image, string? imageFileName, CancellationToken cancellationToken = default)
@@ -66,6 +76,11 @@ public sealed class PostService(IPostRepository posts, IImageStorage images) : I
 
     public async Task<bool> UpdateAsync(int id, string content, CancellationToken cancellationToken = default)
     {
+        return await UpdatePostAsync(id, content, ownerUserId: null, cancellationToken);
+    }
+
+    private async Task<bool> UpdatePostAsync(int id, string content, string? ownerUserId, CancellationToken cancellationToken)
+    {
         content = content?.Trim() ?? string.Empty;
         if (content.Length is 0 or > MaxContentLength)
         {
@@ -78,6 +93,11 @@ public sealed class PostService(IPostRepository posts, IImageStorage images) : I
             return false;
         }
 
+        if (ownerUserId is not null && post.UserId != ownerUserId)
+        {
+            return false;
+        }
+
         post.UpdateContent(content);
         await posts.UpdateAsync(post, cancellationToken);
         return true;
@@ -85,8 +105,18 @@ public sealed class PostService(IPostRepository posts, IImageStorage images) : I
 
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
+        return await DeletePostAsync(id, ownerUserId: null, cancellationToken);
+    }
+
+    private async Task<bool> DeletePostAsync(int id, string? ownerUserId, CancellationToken cancellationToken)
+    {
         var post = await posts.GetByIdAsync(id, cancellationToken);
         if (post is null)
+        {
+            return false;
+        }
+
+        if (ownerUserId is not null && post.UserId != ownerUserId)
         {
             return false;
         }
@@ -98,5 +128,25 @@ public sealed class PostService(IPostRepository posts, IImageStorage images) : I
         }
 
         return true;
+    }
+
+    public async Task<bool> UpdateOwnAsync(string userId, int id, string content, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            throw new ArgumentException("Uživatel je povinný.", nameof(userId));
+        }
+
+        return await UpdatePostAsync(id, content, userId, cancellationToken);
+    }
+
+    public async Task<bool> DeleteOwnAsync(string userId, int id, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            throw new ArgumentException("Uživatel je povinný.", nameof(userId));
+        }
+
+        return await DeletePostAsync(id, userId, cancellationToken);
     }
 }

@@ -15,7 +15,9 @@ public sealed class FollowsController(IFollowService follows, IAdminUserService 
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         ViewBag.SuccessMessage = TempData["SuccessMessage"];
-        return View(await follows.GetAllAsync(cancellationToken));
+        var allFollows = await follows.GetAllAsync(cancellationToken);
+        var model = allFollows.Select(follow => new AdminFollowViewModel(follow.Id, follow.FollowerUserId, follow.FollowedUserId, follow.CreatedAtUtc));
+        return View(model.ToList());
     }
 
     [HttpGet]

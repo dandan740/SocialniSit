@@ -1,5 +1,3 @@
-using SocialniSit.Identity;
-
 namespace SocialniSit.Domain.Entities;
 
 public sealed class UserProfile
@@ -38,8 +36,6 @@ public sealed class UserProfile
     public string? AvatarPath { get; private set; }
 
     public DateTime CreatedAtUtc { get; private set; }
-
-    public ApplicationUser User { get; private set; } = null!;
 
     public void Update(string displayName, string? bio, string? city)
     {

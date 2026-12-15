@@ -84,6 +84,19 @@ public sealed class ProfilesController(IUserProfileService profiles) : Controlle
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoveAvatar(string id, CancellationToken cancellationToken)
+    {
+        if (!await profiles.RemoveAvatarAsync(id, cancellationToken))
+        {
+            return NotFound();
+        }
+
+        TempData["SuccessMessage"] = "Obrázek profilu byl odstraněn.";
+        return RedirectToAction(nameof(Index));
+    }
+
     [HttpGet]
     public async Task<IActionResult> Delete(string id, CancellationToken cancellationToken)
     {

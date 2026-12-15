@@ -1,12 +1,11 @@
 using SocialniSit.Contracts.Follows;
 using SocialniSit.Contracts.Posts;
-using SocialniSit.Domain.Entities;
 
-namespace SocialniSit.Infrastructure.Posts;
+namespace SocialniSit.Application.Posts;
 
 public sealed class UserFeedService(IPostRepository postRepository, IFollowRepository followRepository) : IUserFeedService
 {
-    public async Task<IReadOnlyList<Post>> GetFeedAsync(string userId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<PostListItem>> GetFeedAsync(string userId, CancellationToken cancellationToken = default)
     {
         var following = await followRepository.GetByFollowerAsync(userId, cancellationToken);
         var userIds = following

@@ -1,31 +1,46 @@
-@model IReadOnlyList<UserProfile>
+@model IReadOnlyList<UserProfileDto>
 @{
-	ViewData["Title"] = "Uživatelé";
+    ViewData["Title"] = "Lidé";
 }
 
-<h1 class="mb-4">Uživatelé</h1>
+<header class="page-heading">
+    <div>
+        <p class="eyebrow">KOMUNITA</p>
+        <h1>Lidé</h1>
+        <p class="page-lead">Objevte profily uživatelů v naší komunitě.</p>
+    </div>
+</header>
 
-<div class="row g-3">
-	@foreach (var profile in Model)
-	{
-		<div class="col-md-6 col-lg-4">
-			<div class="card h-100 shadow-sm">
-				<div class="card-body text-center">
-					@if (!string.IsNullOrWhiteSpace(profile.AvatarPath))
-					{
-						<img src="@profile.AvatarPath" alt="@profile.DisplayName" class="rounded-circle mb-3" style="width:80px; height:80px; object-fit:cover;" />
-					}
-					else
-					{
-						<div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3" style="width:80px; height:80px;">
-							<span class="text-muted">N/A</span>
-						</div>
-					}
-					<h2 class="h5">@profile.DisplayName</h2>
-					<p class="text-muted mb-2">@(string.IsNullOrWhiteSpace(profile.City) ? "Město neuvedeno" : profile.City)</p>
-					<a asp-controller="Users" asp-action="Details" asp-route-id="@profile.UserId" class="btn btn-outline-primary btn-sm">Zobrazit profil</a>
-				</div>
-			</div>
-		</div>
-	}
-</div>
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <span class="empty-state__icon" aria-hidden="true">◎</span>
+        <h2>Žádní uživatelé k zobrazení</h2>
+        <p>V tuto chvíli tu nejsou žádné profily.</p>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var profile in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <article class="card user-card h-100">
+                    <div class="card-body text-center">
+                        @if (!string.IsNullOrWhiteSpace(profile.AvatarPath))
+                        {
+                            <img src="@profile.AvatarPath" alt="Profilový obrázek uživatele @profile.DisplayName" class="profile-avatar--small rounded-circle mb-3" loading="lazy" />
+                        }
+                        else
+                        {
+                            <div class="profile-avatar--small profile-avatar-placeholder rounded-circle mx-auto mb-3">@(profile.DisplayName is { Length: > 0 } displayName ? displayName[..1].ToUpperInvariant() : "U")</div>
+                        }
+                        <h2 class="h5">@profile.DisplayName</h2>
+                        <p class="text-muted mb-3">@(string.IsNullOrWhiteSpace(profile.City) ? "Město neuvedeno" : profile.City)</p>
+                        <a asp-controller="Users" asp-action="Details" asp-route-id="@profile.UserId" class="btn btn-outline-primary btn-sm">Zobrazit profil</a>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}

@@ -1,8 +1,46 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model PostsPageViewModel
+@{
+    ViewData["Title"] = "Pro vás";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<header class="page-heading">
+    <div>
+        <p class="eyebrow">FYP · PRO VÁS</p>
+        <h1>Váš přehled</h1>
+        <p class="page-lead">Nejnovější příspěvky od ostatních uživatelů.</p>
+    </div>
+    <a asp-area="" asp-controller="Posts" asp-action="Index" class="btn btn-primary">Moje příspěvky</a>
+</header>
+
+<div class="feed-column">
+    @if (Model.Posts.Count == 0)
+    {
+        <div class="empty-state">
+            <span class="empty-state__icon" aria-hidden="true">✦</span>
+            <h2>Zatím tu nic není</h2>
+            <p>Až ostatní přidají příspěvky, najdete je právě tady.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var post in Model.Posts)
+        {
+            <article class="card post-card mb-4">
+                <div class="card-body">
+                    <header class="post-header">
+                        <span class="post-avatar" aria-hidden="true">@(post.AuthorUserName is { Length: > 0 } userName ? userName[..1].ToUpperInvariant() : "U")</span>
+                        <div>
+                            <h2 class="post-author-name">@(post.AuthorUserName ?? "Uživatel")</h2>
+                            <time class="post-timestamp" datetime="@post.CreatedAtUtc.ToString("O")">@post.CreatedAtUtc.ToLocalTime().ToString("g")</time>
+                        </div>
+                    </header>
+                    <p class="post-content">@post.Content</p>
+                    @if (!string.IsNullOrWhiteSpace(post.ImagePath))
+                    {
+                        <img src="@post.ImagePath" alt="Obrázek u příspěvku" class="post-image" loading="lazy" />
+                    }
+                </div>
+            </article>
+        }
+    }
 </div>

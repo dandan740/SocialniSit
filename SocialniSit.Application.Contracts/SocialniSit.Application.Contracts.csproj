@@ -8,7 +8,6 @@
 
   <ItemGroup>
 	<ProjectReference Include="..\SocialniSit.Domain\SocialniSit.Domain.csproj" />
-	<ProjectReference Include="..\SocialniSit.Identity\SocialniSit.Identity.csproj" />
   </ItemGroup>
 
 </Project>

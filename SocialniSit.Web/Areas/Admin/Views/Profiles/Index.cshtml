@@ -1,4 +1,4 @@
-@model IReadOnlyList<UserProfile>
+@model IReadOnlyList<UserProfileDto>
 @{
 	ViewData["Title"] = "Správa profilů";
 }
@@ -15,6 +15,7 @@
 				<th>Uživatel</th>
 				<th>Jméno</th>
 				<th>Město</th>
+				<th>Obrázek</th>
 				<th></th>
 			</tr>
 		</thead>
@@ -25,6 +26,19 @@
 				<td>@profile.UserId</td>
 				<td>@profile.DisplayName</td>
 				<td>@profile.City</td>
+				<td>
+				@if (!string.IsNullOrEmpty(profile.AvatarPath))
+				{
+					<form asp-area="Admin" asp-action="RemoveAvatar" method="post" class="d-inline" onsubmit="return confirm('Odstranění profilového obrázku. Opravdu chcete pokračovat? Akce je nevratná.');">
+						<input type="hidden" name="id" value="@profile.UserId" />
+						<button type="submit" class="btn btn-sm btn-outline-danger">Odstranit obrázek</button>
+					</form>
+				}
+				else
+				{
+					<span>—</span>
+				}
+				</td>
 				<td class="text-end text-nowrap">
 					<a asp-area="Admin" asp-action="Edit" asp-route-id="@profile.UserId" class="btn btn-sm btn-outline-primary">Upravit</a>
 					<a asp-area="Admin" asp-action="Delete" asp-route-id="@profile.UserId" class="btn btn-sm btn-outline-danger">Smazat</a>

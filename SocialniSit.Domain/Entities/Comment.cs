@@ -1,5 +1,3 @@
-using SocialniSit.Identity;
-
 namespace SocialniSit.Domain.Entities;
 
 public sealed class Comment
@@ -48,6 +46,4 @@ public sealed class Comment
     public DateTime CreatedAtUtc { get; private set; }
 
     public Post Post { get; private set; } = null!;
-
-    public ApplicationUser? User { get; private set; }
 }

@@ -25,7 +25,19 @@ public sealed class AllowedImageAttribute : ValidationAttribute
 
         Span<byte> header = stackalloc byte[12];
         using var stream = file.OpenReadStream();
-        var bytesRead = stream.Read(header);
+        var bytesRead = 0;
+
+        while (bytesRead < header.Length)
+        {
+            var read = stream.Read(header.Slice(bytesRead));
+            if (read == 0)
+            {
+                break;
+            }
+
+            bytesRead += read;
+        }
+
         var extension = Path.GetExtension(file.FileName);
 
         var isJpeg = bytesRead >= 3

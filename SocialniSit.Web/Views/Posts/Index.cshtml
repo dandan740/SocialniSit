@@ -1,57 +1,95 @@
 @model PostsPageViewModel
 @{
-	ViewData["Title"] = "Příspěvky";
+    ViewData["Title"] = "Příspěvky";
 }
 
-<div class="row justify-content-center">
-	<div class="col-lg-8">
-		<h1 class="mb-4">@(User.Identity?.IsAuthenticated == true ? "Váš feed" : "Příspěvky")</h1>
+<header class="page-heading">
+    <div>
+        <p class="eyebrow">VAŠE KOMUNITA</p>
+        <h1>@(Model.CurrentUserId is null ? "Příspěvky" : "Moje příspěvky")</h1>
+        <p class="page-lead">@(Model.CurrentUserId is null ? "Procházejte příspěvky své komunity." : "Spravujte své příspěvky a sdílejte s komunitou.")</p>
+    </div>
+</header>
 
-		<section class="card shadow-sm mb-4">
-			<div class="card-body">
-				<h2 class="h5 card-title">Přidat příspěvek</h2>
-				<form asp-action="Create" method="post" enctype="multipart/form-data">
-					<div asp-validation-summary="ModelOnly" class="text-danger"></div>
-					<div class="mb-3">
-						<label asp-for="NewPost.Content" class="form-label"></label>
-						<textarea asp-for="NewPost.Content" class="form-control" rows="3" maxlength="500"></textarea>
-						<span asp-validation-for="NewPost.Content" class="text-danger"></span>
-					</div>
-					<div class="mb-3">
-						<label asp-for="NewPost.Image" class="form-label"></label>
-						<input asp-for="NewPost.Image" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" />
-						<span asp-validation-for="NewPost.Image" class="text-danger"></span>
-					</div>
-					<button type="submit" class="btn btn-primary">Publikovat</button>
-				</form>
-			</div>
-		</section>
+<div class="feed-column">
+    @if (ViewBag.SuccessMessage is string successMessage)
+    {
+        <div class="alert alert-success mb-4" role="status">@successMessage</div>
+    }
 
-		@if (Model.Posts.Count == 0)
-		{
-			<p class="text-muted">Zatím zde nejsou žádné příspěvky.</p>
-		}
-		else
-		{
-			@foreach (var post in Model.Posts)
-			{
-				<article class="card shadow-sm mb-3">
-					<div class="card-body">
-						<p class="card-text">@post.Content</p>
-						@if (!string.IsNullOrWhiteSpace(post.ImagePath))
-						{
-							<img src="@post.ImagePath" alt="Obrázek u příspěvku" class="img-fluid rounded mb-2" />
-						}
-						<time class="small text-muted" datetime="@post.CreatedAtUtc.ToString("O")">
-							@post.CreatedAtUtc.ToLocalTime().ToString("g")
-						</time>
-					</div>
-				</article>
-			}
-		}
-	</div>
+    @if (Model.CurrentUserId is not null)
+    {
+        <section class="card composer-card mb-4">
+            <div class="card-body">
+                <h2 class="h5 card-title">Přidat příspěvek</h2>
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div class="mb-3">
+                        <label asp-for="NewPost.Content" class="form-label"></label>
+                        <textarea asp-for="NewPost.Content" class="form-control" rows="3" maxlength="500"></textarea>
+                        <span asp-validation-for="NewPost.Content" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NewPost.Image" class="form-label"></label>
+                        <input asp-for="NewPost.Image" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" />
+                        <span asp-validation-for="NewPost.Image" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Publikovat</button>
+                </form>
+            </div>
+        </section>
+    }
+    else
+    {
+        <div class="alert alert-info mb-4">
+            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Posts" class="alert-link">Přihlaste se</a>, chcete-li přidávat a spravovat své příspěvky.
+        </div>
+    }
+
+    @if (Model.Posts.Count == 0)
+    {
+        <div class="empty-state">
+            <span class="empty-state__icon" aria-hidden="true">✦</span>
+            <h2>Zatím zde nejsou žádné příspěvky</h2>
+            <p>Jakmile budou příspěvky dostupné, objeví se tady.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var post in Model.Posts)
+        {
+            var isOwnPost = Model.CurrentUserId is not null && post.UserId == Model.CurrentUserId;
+            var authorName = isOwnPost ? "Vy" : post.AuthorUserName ?? "Uživatel";
+
+            <article class="card post-card mb-4">
+                <div class="card-body">
+                    <header class="post-header">
+                        <span class="post-avatar" aria-hidden="true">@(authorName.Length > 0 ? authorName[..1].ToUpperInvariant() : "U")</span>
+                        <div>
+                            <h2 class="post-author-name">@authorName</h2>
+                            <time class="post-timestamp" datetime="@post.CreatedAtUtc.ToString("O")">@post.CreatedAtUtc.ToLocalTime().ToString("g")</time>
+                        </div>
+                    </header>
+                    <p class="post-content">@post.Content</p>
+                    @if (!string.IsNullOrWhiteSpace(post.ImagePath))
+                    {
+                        <img src="@post.ImagePath" alt="Obrázek u příspěvku" class="post-image" loading="lazy" />
+                    }
+                    @if (isOwnPost)
+                    {
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <a asp-action="Edit" asp-route-id="@post.Id" class="btn btn-sm btn-outline-primary">Upravit</a>
+                            <form asp-action="Delete" asp-route-id="@post.Id" method="post" onsubmit="return confirm('Opravdu chcete smazat tento příspěvek?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Smazat</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </article>
+        }
+    }
 </div>
 
 @section Scripts {
-	<partial name="_ValidationScriptsPartial" />
+    <partial name="_ValidationScriptsPartial" />
 }

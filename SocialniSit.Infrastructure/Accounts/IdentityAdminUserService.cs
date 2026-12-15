@@ -8,18 +8,20 @@ namespace SocialniSit.Infrastructure.Accounts;
 
 public sealed class IdentityAdminUserService(UserManager<ApplicationUser> userManager) : IAdminUserService
 {
-    public async Task<IReadOnlyList<ApplicationUser>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<AdminUserDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await userManager.Users
             .AsNoTracking()
             .OrderBy(user => user.Email)
+            .Select(user => new AdminUserDto(user.Id, user.Email, user.UserName, user.PhoneNumber))
             .ToListAsync(cancellationToken);
     }
 
-    public Task<ApplicationUser?> GetByIdAsync(string id, CancellationToken cancellationToken = default)
+    public async Task<AdminUserDto?> GetByIdAsync(string id, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        return userManager.FindByIdAsync(id);
+        var user = await userManager.FindByIdAsync(id);
+        return user is null ? null : new AdminUserDto(user.Id, user.Email, user.UserName, user.PhoneNumber);
     }
 
     public async Task<IReadOnlySet<string>> GetAdminIdsAsync(CancellationToken cancellationToken = default)

@@ -1,12 +1,10 @@
-using SocialniSit.Identity;
-
 namespace SocialniSit.Contracts.Accounts;
 
 public interface IAdminUserService
 {
-    Task<IReadOnlyList<ApplicationUser>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<AdminUserDto>> GetAllAsync(CancellationToken cancellationToken = default);
 
-    Task<ApplicationUser?> GetByIdAsync(string id, CancellationToken cancellationToken = default);
+    Task<AdminUserDto?> GetByIdAsync(string id, CancellationToken cancellationToken = default);
 
     Task<IReadOnlySet<string>> GetAdminIdsAsync(CancellationToken cancellationToken = default);
 

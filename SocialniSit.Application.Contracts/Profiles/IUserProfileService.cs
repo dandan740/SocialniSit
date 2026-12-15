@@ -1,16 +1,14 @@
-using SocialniSit.Domain.Entities;
-
 namespace SocialniSit.Contracts.Profiles;
 
 public interface IUserProfileService
 {
-    Task<UserProfile?> GetForCurrentUserAsync(string userId, CancellationToken cancellationToken = default);
+    Task<UserProfileDto?> GetForCurrentUserAsync(string userId, CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<UserProfile>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<UserProfileDto>> GetAllAsync(CancellationToken cancellationToken = default);
 
-    Task<UserProfile?> GetPublicProfileAsync(string userId, CancellationToken cancellationToken = default);
+    Task<UserProfileDto?> GetPublicProfileAsync(string userId, CancellationToken cancellationToken = default);
 
-    Task<UserProfile> UpsertAsync(
+    Task<UserProfileDto> UpsertAsync(
         string userId,
         string displayName,
         string? bio,
@@ -20,4 +18,6 @@ public interface IUserProfileService
         CancellationToken cancellationToken = default);
 
     Task<bool> DeleteAsync(string userId, CancellationToken cancellationToken = default);
+
+    Task<bool> RemoveAvatarAsync(string userId, CancellationToken cancellationToken = default);
 }

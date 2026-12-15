@@ -1,5 +1,3 @@
-using SocialniSit.Identity;
-
 namespace SocialniSit.Domain.Entities;
 
 public sealed class Post
@@ -34,8 +32,6 @@ public sealed class Post
     public string? ImagePath { get; private set; }
 
     public DateTime CreatedAtUtc { get; private set; }
-
-    public ApplicationUser? User { get; private set; }
 
     public ICollection<Comment> Comments { get; private set; } = new List<Comment>();
 

@@ -1,94 +1,119 @@
-﻿<!DOCTYPE html>
-<html lang="cs">
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="cs" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - SocialniSit.Web</title>
+    <meta name="color-scheme" content="light dark" />
+    <title>@ViewData["Title"] · Sociální síť</title>
     <script type="importmap"></script>
+    <script>
+        (function () {
+            var savedTheme = null;
+            try {
+                savedTheme = window.localStorage.getItem('socialnisit-theme');
+            } catch (error) {
+                console.warn('Motiv se nepodařilo načíst z úložiště.', error);
+            }
+            var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            var theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : (prefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
+    </script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SocialniSit.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
+    <a href="#mainContent" class="skip-link">Přejít na obsah</a>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">SocialniSit.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-lg app-navbar sticky-top">
+            <div class="container app-shell">
+                <a class="navbar-brand brand-lockup" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true">S</span>
+                    <span class="brand-copy">
+                        <span class="brand-name">Sociální síť</span>
+                        <span class="brand-tagline">Místo pro sdílení</span>
+                    </span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#primaryNavigation" aria-controls="primaryNavigation" aria-expanded="false" aria-label="Otevřít navigaci">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="primaryNavigation">
+                    <ul class="navbar-nav nav-primary me-lg-auto">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link @(currentController == "Home" && currentAction == "Index" ? "active" : string.Empty)" asp-area="" asp-controller="Home" asp-action="Index">Pro vás</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Posts" asp-action="Index">Příspěvky</a>
+                            <a class="nav-link @(currentController == "Posts" ? "active" : string.Empty)" asp-area="" asp-controller="Posts" asp-action="Index">Příspěvky</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link @(currentController == "Users" ? "active" : string.Empty)" asp-area="" asp-controller="Users" asp-action="Index">Lidé</a>
                         </li>
-                    </ul>
-                    <ul class="navbar-nav">
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
                         {
-                            @if (User.IsInRole("Admin"))
+                            <li class="nav-item dropdown">
+                                <button class="nav-link dropdown-toggle" id="adminDropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false">Správa</button>
+                                <ul class="dropdown-menu" aria-labelledby="adminDropdown">
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Posts" asp-action="Index">Příspěvky</a></li>
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Users" asp-action="Index">Uživatelé</a></li>
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Profiles" asp-action="Index">Profily</a></li>
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Follows" asp-action="Index">Sledování</a></li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                    <div class="navbar-actions">
+                        <button class="theme-toggle" id="theme-toggle" type="button" data-theme-toggle aria-label="Tmavý režim" aria-pressed="false">
+                            <span class="theme-toggle__icon">
+                                <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.6 8.6 0 1 0 20.2 15.2Z" /></svg>
+                                <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
+                            </span>
+                            <span class="theme-toggle__label">Tmavý režim</span>
+                            <span class="theme-toggle__switch">
+                                <span class="theme-toggle__switch-thumb"></span>
+                            </span>
+                        </button>
+                        <ul class="navbar-nav nav-account align-items-lg-center">
+                            @if (User.Identity?.IsAuthenticated == true)
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-area="Admin" asp-controller="Posts" asp-action="Index">Správa příspěvků</a>
+                                    <a class="nav-link @(currentController == "Profile" ? "active" : string.Empty)" asp-controller="Profile" asp-action="Index">Můj profil</a>
+                                </li>
+                                <li class="nav-item nav-user">
+                                    <span class="nav-link">@User.Identity.Name</span>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-area="Admin" asp-controller="Users" asp-action="Index">Správa uživatelů</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-area="Admin" asp-controller="Profiles" asp-action="Index">Správa profilů</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-area="Admin" asp-controller="Follows" asp-action="Index">Správa sledování</a>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="nav-logout">
+                                        <button type="submit" class="nav-link nav-logout__button">Odhlásit se</button>
+                                    </form>
                                 </li>
                             }
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Users" asp-action="Index">Uživatelé</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Profile" asp-action="Index">Můj profil</a>
-                            </li>
-                            <li class="nav-item">
-                                <span class="nav-link">@User.Identity.Name</span>
-                            </li>
-                            <li class="nav-item">
-                                <form asp-controller="Account" asp-action="Logout" method="post">
-                                    <button type="submit" class="nav-link btn btn-link text-dark">Odhlásit se</button>
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Users" asp-action="Index">Uživatelé</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Přihlásit se</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">Registrovat</a>
-                            </li>
-                        }
-                    </ul>
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Account" asp-action="Login">Přihlásit se</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="btn btn-primary btn-sm nav-register" asp-controller="Account" asp-action="Register">Vytvořit účet</a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - SocialniSit.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main id="mainContent" class="app-main container app-shell">
+        @RenderBody()
+    </main>
+    <footer class="app-footer">
+        <div class="container app-shell footer-inner">
+            <span>© @DateTime.Now.Year Sociální síť</span>
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Ochrana soukromí</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

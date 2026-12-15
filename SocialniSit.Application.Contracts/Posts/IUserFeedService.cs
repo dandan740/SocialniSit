@@ -1,8 +1,8 @@
-using SocialniSit.Domain.Entities;
+using SocialniSit.Contracts.Posts;
 
 namespace SocialniSit.Contracts.Posts;
 
 public interface IUserFeedService
 {
-    Task<IReadOnlyList<Post>> GetFeedAsync(string userId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<PostListItem>> GetFeedAsync(string userId, CancellationToken cancellationToken = default);
 }

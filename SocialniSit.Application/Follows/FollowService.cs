@@ -1,7 +1,7 @@
 using SocialniSit.Contracts.Follows;
 using SocialniSit.Domain.Entities;
 
-namespace SocialniSit.Infrastructure.Follows;
+namespace SocialniSit.Application.Follows;
 
 public sealed class FollowService(IFollowRepository repository) : IFollowService
 {
