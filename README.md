@@ -14,7 +14,7 @@ MVC views dostávají specializované DTO a view modely (například `PostListIt
 
 Administrační část umožňuje spravovat uživatele a jejich roli, profily, příspěvky, sledování, komentáře a reakce. Změny komentářů a reakcí procházejí aplikačními službami; administrátor nemůže odebrat roli sám sobě ani poslednímu správci.
 
-Přihlášení uživatelé mohou u příspěvků přidávat a odebírat Like a vkládat komentáře; přehled počtu reakcí a komentáře se zobrazují na hlavní stránce i v seznamu příspěvků..
+Přihlášení uživatelé mohou u příspěvků přidávat a odebírat Like a vkládat komentáře; přehled počtu reakcí a komentáře se zobrazují na hlavní stránce i v seznamu příspěvků.
 
 ## Databáze PostgreSQL
 
